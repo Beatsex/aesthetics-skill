@@ -83,3 +83,11 @@ Facts verified against the real dump (they differ from what the wiki UI suggests
 * **Image URLs:** the dump contains no CDN URLs and `Special:FilePath` is blocked (403) for non-browser clients. The
   CDN path is rebuilt from the MD5 of the file name (`static.wikia.nocookie.net/aesthetics/images/<h0>/<h01>/<name>/revision/latest`)
   and scaled copies use `…/scale-to-width-down/<px>`.
+
+## Agent skill
+
+`skills/aesthetics-director/SKILL.md` teaches Claude the workflow (search → graph check → limited profile sections →
+palette from the tool, never from memory → attribution + image-licence rules).
+
+* Claude Code: `cp -r skills/aesthetics-director ~/.claude/skills/`
+* Claude Desktop / Web: zip the `aesthetics-director` folder and upload it under **Customize → Skills**.
