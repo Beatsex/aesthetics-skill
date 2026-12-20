@@ -1,0 +1,75 @@
+import json
+import sqlite3
+
+import ingest
+
+
+def test_slugify_and_filenames():
+    assert ingest.slugify("Dark Academia") == "dark-academia"
+    assert ingest.slugify("Tropicália") == "tropicália"
+    assert ingest.clean_filename("[[File:x y.jpg|thumb]]") == "x y.jpg"
+    assert ingest.clean_filename("<gallery>\nx.webp|\n</gallery>") is None
+
+
+def test_split_values_respects_parentheses():
+    assert ingest.split_values("Red, tones (brown, green)<br>white") == ["Red", "tones (brown, green)", "white"]
+
+
+def test_counts_skip_talk_and_redirects(fixture_db):
+    _, stats = fixture_db
+    assert stats["articles"] == 4          # Talk page + redirect + File pages excluded
+    assert stats["redirects"] == 1
+
+
+def test_infobox_fields_use_real_parameter_names(conn):
+    a = conn.execute("SELECT * FROM aesthetics WHERE slug='alpha-core'").fetchone()
+    assert a["decade"] == "2010s"
+    assert json.loads(a["colors_json"]) == ["Pink", "white", "Earthy tones (brown, moss green)"]
+    assert json.loads(a["motifs_json"]) == ["Hearts", "stars"]
+    assert json.loads(a["categories_json"]) == ["Girly", "2010s"]
+    assert a["wiki_url"].endswith("/wiki/Alpha_Core")
+
+
+def test_sections_are_chunked_without_noise(conn):
+    sections = {r[0] for r in conn.execute("SELECT section FROM chunks WHERE aesthetic_id=1")}
+    assert {"profile", "visuals", "fashion", "infobox"} <= sections
+    assert not sections & {"references", "gallery"}
+    text = " ".join(r[0] for r in conn.execute("SELECT text FROM chunks WHERE aesthetic_id=1"))
+    assert "junk" not in text and "Needs work" not in text and "[[" not in text
+
+
+def test_redirect_and_other_names_become_aliases(conn):
+    aliases = dict(conn.execute("SELECT alias, aesthetic_id FROM aliases"))
+    assert aliases["alphacore"] == aliases["a-core"] == 1
+
+
+def test_edges_resolved_and_unresolved(conn):
+    rows = conn.execute("SELECT relation, target_text, target_id FROM aesthetic_edges WHERE source_id=1").fetchall()
+    rel = {(r["relation"], r["target_text"]): r["target_id"] for r in rows}
+    assert rel[("related", "Beta Wave")] == 2
+    assert rel[("subgenre", "Gamma Pop")] == 3
+    assert rel[("related", "Ghost Page")] is None       # no article -> kept, unresolved
+
+
+def test_images_have_license_and_hero(conn):
+    imgs = {r["filename"]: r for r in conn.execute("SELECT * FROM aesthetic_images WHERE aesthetic_id=1")}
+    assert imgs["Alpha.jpg"]["is_hero"] == 1 and imgs["Alpha.jpg"]["license_tag"] == "Fairuse"
+    assert imgs["Alpha.jpg"]["redistributable"] == 0
+    assert imgs["Alpha2.jpg"]["license_tag"] == "CC-BY-SA" and imgs["Alpha2.jpg"]["redistributable"] == 1
+    assert imgs["Broken.jpg"]["license_tag"] == "unknown" and imgs["Broken.jpg"]["redistributable"] == 0
+    # hashed CDN path rebuilt offline from the file name
+    h = __import__("hashlib").md5(b"Alpha.jpg").hexdigest()
+    assert imgs["Alpha.jpg"]["image_url"] == f"https://static.wikia.nocookie.net/aesthetics/images/{h[0]}/{h[:2]}/Alpha.jpg/revision/latest"
+
+
+def test_image_url_matches_known_live_path():
+    # verified against the live CDN (HTTP 200): see README "Image URLs"
+    assert ingest.image_url("Floral shoppe.jpg") == \
+        "https://static.wikia.nocookie.net/aesthetics/images/3/32/Floral_shoppe.jpg/revision/latest"
+    assert ingest.image_url("Tropicália é.png").endswith("/revision/latest") and "%" in ingest.image_url("Tropicália é.png")
+
+
+def test_fts_is_external_content_and_wal(fixture_db):
+    c = sqlite3.connect(fixture_db[0])
+    assert c.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    assert c.execute("SELECT count(*) FROM chunks_fts WHERE chunks_fts MATCH 'tulle'").fetchone()[0] == 1
