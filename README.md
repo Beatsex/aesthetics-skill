@@ -19,9 +19,13 @@ uv run --with py7zr python -c "import py7zr; py7zr.SevenZipFile('data/aesthetics
 # (or download via https://aesthetics.fandom.com/wiki/Special:Statistics and extract with 7-Zip)
 
 uv run ingest.py                          # ~5 s -> aesthetics.db
-uv run ingest.py --embed                  # optional: + local multilingual-e5-base / sqlite-vec index
+uv sync --extra embed && uv run ingest.py --embed   # optional: + local multilingual-e5-base / sqlite-vec index
 uv run pytest                             # tests run on a tiny fixture, no dump needed
 ```
+
+`--embed` embeds all ~12.5k chunks on CPU (measured: ~35 min on 4 cores, ~2.5 GB torch download once, DB grows to
+~64 MB, queries ≈ 60 ms). Without it the server transparently falls back to FTS5-only search. Behind a TLS-inspecting
+proxy set `SSL_CERT_FILE` to your CA bundle (never disable verification).
 
 Refresh monthly: re-download the dump and re-run `ingest.py` (the DB is rebuilt from scratch).
 
