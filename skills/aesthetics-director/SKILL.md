@@ -61,3 +61,21 @@ invent wiki facts or hex codes from memory.
   instead of filling gaps with confident invention.
 - **Keep it cheap.** Prefer few targeted calls over many: search -> traverse -> profile (limited sections) ->
   palette is usually enough.
+
+## Building a page or visual from an aesthetic
+
+Generated pages drift into the same generic look ("AI slop"). Avoid it structurally, not by taste:
+
+- **Copy a real medium, not a website template.** Decide first what the artifact would have been in its era
+  (lithograph poster, LP sleeve, newspaper page, OS window, zine...) and follow that medium's layout. Do not fall
+  back to hero + three rounded cards + CTA button unless the aesthetic is itself a web/UI style.
+- **Real material beats drawn clip-art.** Use images from `get_moodboard_images` with `redistributable: true`
+  (hotlink their `thumb_url`; never copy Fairuse/unknown files into a repo). Use real typefaces: self-host OFL fonts
+  that match the period. Never leave a design to system fallback fonts.
+- **Banned unless the aesthetic calls for it:** glassmorphism cards, soft purple/blue gradients, emoji or generic
+  icons, centred everything, marketing filler ("seamless", "elevate", "unlock"), invented statistics.
+- **Period-true copy:** short, specific, in the voice of the medium; no slogans about "the future" unless the
+  aesthetic is about that.
+- **Verify by script, not by eye.** Run `node tools/check_page.cjs <page.html>` and fix every ERROR (overflow,
+  background coverage, failed requests, font fallback). Treat contrast warnings below 4.5:1 for body text as
+  errors. Only then look at one screenshot, once, for overall judgement.

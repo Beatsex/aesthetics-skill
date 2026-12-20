@@ -91,3 +91,11 @@ palette from the tool, never from memory → attribution + image-licence rules).
 
 * Claude Code: `cp -r skills/aesthetics-director ~/.claude/skills/`
 * Claude Desktop / Web: zip the `aesthetics-director` folder and upload it under **Customize → Skills**.
+
+## Checking generated pages
+
+`node tools/check_page.cjs page.html` renders a page at 1280 px and 390 px and prints a short report. It exits 1 on
+errors (horizontal overflow, background not covering the page, failed requests, fonts falling back to system fonts,
+console errors) and warns about low contrast, graphics over text and cut-off graphics. Needs Playwright
+(`npm i -D playwright && npx playwright install chromium`). `examples/victorian.html` is built to pass it; the older
+examples (Frutiger Aero, Art Nouveau, Sunshine Pop) still fail on fonts and contrast.

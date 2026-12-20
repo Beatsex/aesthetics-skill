@@ -1,87 +1,180 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Grand Exhibition by Gaslight - Victorian Beispiel</title>
+<title>The Gaslight Gazette, 16 January 1875 - Victorian example</title>
 <!--
-  Victorian demo (1837-1901). Pure CSS + inline SVG, no external assets.
-  Wiki key colours: ochre, russet, beige, brown, taupe, black, white, royal blue, crimson, deep jewel tones (emerald, ruby, sapphire).
-  Wiki motifs: ornate detailing, Gothic Revival, industrial machinery, gaslight, pocket watches, top hats, tea and teacups, old lettering.
-  Layout idea: a Victorian playbill with many typefaces, double borders and ornaments.
-  Source: Aesthetics Wiki (https://aesthetics.fandom.com/wiki/Victorian), CC BY-SA 3.0.
+  Victorian demo as the medium of the era: an illustrated weekly newspaper page.
+  Images: Aesthetics Wiki files tagged Wikimedia (redistributable), hotlinked from the Fandom CDN, not copied.
+  Fonts (self-hosted, SIL OFL, see fonts/OFL-*.txt): UnifrakturMaguntia, Abril Fatface, IM FELL English, Rye.
+  Source for the aesthetic: Aesthetics Wiki (https://aesthetics.fandom.com/wiki/Victorian), CC BY-SA 3.0.
 -->
 <style>
-  :root { --crimson:#621e18; --ruby:#8c1c24; --emerald:#1d5a3c; --sapphire:#1f3a7a; --ochre:#c8932f; --russet:#8a4a22; --paper:#eadbb4; --ink:#1c130d; }
+  @font-face { font-family: "Maguntia"; src: url(fonts/UnifrakturMaguntia-Book.ttf); }
+  @font-face { font-family: "Abril"; src: url(fonts/AbrilFatface-Regular.ttf); }
+  @font-face { font-family: "Fell"; src: url(fonts/IMFeENrm28P.ttf); }
+  @font-face { font-family: "Fell"; font-style: italic; src: url(fonts/IMFeENit28P.ttf); }
+  @font-face { font-family: "Fell SC"; src: url(fonts/IMFeENsc28P.ttf); }
+  @font-face { font-family: "Rye"; src: url(fonts/Rye-Regular.ttf); }
+
+  :root { --paper: #ece2c6; --ink: #1d1913; --red: #6e1a14; --rule: #2a241b; }
   * { box-sizing: border-box; margin: 0; }
-  body { min-height: 100vh; padding: 36px 18px; color: var(--ink); display: grid; place-items: center;
-    font-family: Georgia, "Times New Roman", serif;
-    background:
-      radial-gradient(50% 40% at 50% 8%, rgba(255,200,110,.55), transparent 70%),
-      radial-gradient(120% 100% at 50% 40%, #4a1510 0%, #2a0b08 70%, #160504 100%); }
-  .bill { width: min(860px, 100%); padding: 16px; background: var(--paper); position: relative;
-    box-shadow: 0 0 0 5px var(--ochre), 0 0 0 9px var(--crimson), 0 0 0 11px var(--ochre), 0 34px 70px rgba(0,0,0,.65);
-    background-image: radial-gradient(circle at 20% 15%, rgba(138,74,34,.12), transparent 40%), radial-gradient(circle at 85% 90%, rgba(138,74,34,.16), transparent 45%); }
-  .frame { border: 4px double var(--crimson); padding: 28px 30px 24px; position: relative; text-align: center; }
-  .frame::before, .frame::after { content: "\2766"; position: absolute; font-size: 1.6rem; color: var(--ruby); top: 6px; }
-  .frame::before { left: 12px; } .frame::after { right: 12px; }
-  .small { letter-spacing: .4em; font-size: .72rem; text-transform: uppercase; color: var(--russet); }
-  .by { font-style: italic; font-size: 1.25rem; margin: 6px 0; color: var(--crimson); }
-  h1 { font-family: "Playbill", "Bodoni MT", Didot, "Bodoni 72", "Times New Roman", serif; font-weight: 900; text-transform: uppercase; line-height: .9;
-    font-size: clamp(2.4rem, 8vw, 5rem); letter-spacing: .02em; color: var(--crimson); text-shadow: 2px 2px 0 var(--ochre); }
-  h1 small { display: block; font-family: Rockwell, "Rockwell Extra Bold", "Courier New", serif; font-size: .32em; letter-spacing: .3em; color: var(--sapphire); text-shadow: none; margin: 8px 0 6px; }
-  .band { margin: 16px -30px; padding: 9px 0; color: #f6e8bd; text-transform: uppercase; letter-spacing: .38em; font-size: .85rem; font-weight: 700;
-    background: repeating-linear-gradient(90deg, var(--emerald) 0 22px, #174a31 22px 44px); border-block: 3px solid var(--ochre); }
-  .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 14px; }
-  .box { border: 2px solid var(--ink); padding: 12px 10px 14px; background: rgba(255,248,225,.55); box-shadow: inset 0 0 0 3px rgba(234,219,180,.9), inset 0 0 0 4px var(--russet); }
-  .box h3 { font-family: "Rockwell", "Courier New", serif; text-transform: uppercase; letter-spacing: .12em; font-size: .95rem; color: var(--sapphire); }
-  .box p { font-size: .88rem; line-height: 1.45; margin-top: 6px; }
-  .icon { height: 58px; margin-bottom: 8px; }
-  .quote { margin: 20px auto 4px; max-width: 46ch; font-style: italic; font-size: 1.08rem; line-height: 1.5; }
-  .quote b { font-style: normal; font-variant: small-caps; letter-spacing: .08em; color: var(--ruby); }
-  .price { display: inline-flex; gap: 22px; margin-top: 14px; font-family: "Rockwell", "Courier New", serif; font-weight: 700; text-transform: uppercase; font-size: .9rem; }
-  .price span { padding: 6px 14px; border: 2px solid var(--crimson); color: var(--crimson); }
-  .price span:nth-child(2) { background: var(--crimson); color: var(--paper); }
-  .foot { margin-top: 16px; font-size: .72rem; letter-spacing: .08em; color: var(--russet); }
-  @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+  html { background: #3a2d22; }
+  body { display: flow-root; color: var(--ink); font: 17px/1.38 "Fell", serif; padding: 28px 14px; }
+  .sheet { max-width: 1120px; margin: 0 auto; padding: 22px 30px 26px; position: relative;
+    background-color: var(--paper);
+    background-image:
+      radial-gradient(ellipse at 12% 8%, rgba(140,100,50,.16), transparent 45%),
+      radial-gradient(ellipse at 92% 96%, rgba(120,80,40,.22), transparent 50%),
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .16  0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+    box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+
+  /* masthead */
+  .ears { display: flex; justify-content: space-between; align-items: center; font: 13px/1.25 "Fell SC", serif; }
+  .ears div { width: 170px; border: 1px solid var(--rule); padding: 5px 8px; text-align: center; }
+  .title { font: 400 clamp(38px, 8.4vw, 96px)/1 "Maguntia", serif; text-align: center; letter-spacing: .01em; }
+  .dateline { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 4px 2px;
+    border-top: 3px double var(--rule); border-bottom: 1px solid var(--rule); font: 14px "Fell SC", serif; }
+
+  /* body grid */
+  .cols { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 0 26px; margin-top: 16px; }
+  .main { border-right: 1px solid var(--rule); padding-right: 26px; min-width: 0; }
+  .side { min-width: 0; }
+  h2 { font: 400 clamp(28px, 4vw, 44px)/1.02 "Abril", serif; text-align: center; letter-spacing: .005em; }
+  .deck { font: italic 19px/1.3 "Fell", serif; text-align: center; margin: 6px 0 10px; }
+  .deck::after { content: ""; display: block; width: 90px; margin: 9px auto 0; border-top: 1px solid var(--rule); }
+  figure { margin: 6px 0 12px; }
+  figure img { display: block; width: 100%; height: auto; filter: grayscale(1) sepia(.35) contrast(1.12) brightness(.96); mix-blend-mode: multiply; }
+  figcaption { font: italic 13.5px/1.3 "Fell", serif; text-align: center; margin-top: 4px; }
+  .text { columns: 2; column-gap: 22px; column-rule: 1px solid rgba(42,36,27,.45); text-align: justify; hyphens: auto; }
+  .text p { text-indent: 1.2em; }
+  .text p:first-child { text-indent: 0; }
+  .text p:first-child::first-letter { float: left; font: 400 58px/.8 "Abril", serif; padding: 6px 6px 0 0; color: var(--red); }
+  h3 { font: 400 22px/1.1 "Abril", serif; text-align: center; margin: 14px 0 4px; }
+  h4 { font: 15px "Fell SC", serif; letter-spacing: .06em; text-align: center; margin-bottom: 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 3px double var(--rule); }
+  .pair p { text-align: justify; hyphens: auto; font-size: 16px; }
+
+  /* side column: portrait + adverts */
+  .oval { width: 72%; margin: 4px auto 6px; aspect-ratio: 4 / 5; border-radius: 50%; overflow: hidden; border: 2px solid var(--rule); outline: 1px solid var(--rule); outline-offset: 4px; }
+  .oval img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; filter: grayscale(1) sepia(.35) contrast(1.15); }
+  .ad { border: 1px solid var(--rule); padding: 9px 10px 10px; margin-top: 12px; text-align: center; }
+  .ad.heavy { border: 3px double var(--rule); }
+  .ad .big { font: 400 26px/1 "Rye", serif; letter-spacing: .02em; }
+  .ad .fat { font: 400 24px/1.05 "Abril", serif; }
+  .ad .red { color: var(--red); }
+  .ad small { display: block; font: 13.5px/1.3 "Fell", serif; margin-top: 4px; }
+  .ad .sc { font: 15px "Fell SC", serif; letter-spacing: .08em; }
+  .ad img { width: 100%; margin-top: 6px; filter: grayscale(1) sepia(.35) contrast(1.15); mix-blend-mode: multiply; }
+  .colophon { margin-top: 18px; padding-top: 6px; border-top: 3px double var(--rule); font: 12.5px/1.4 "Fell", serif; text-align: center; }
+
+  @media (max-width: 760px) {
+    .sheet { padding: 16px 14px 20px; }
+    .ears div { display: none; }
+    .ears { justify-content: center; }
+    .dateline { flex-direction: column; align-items: center; gap: 0; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .main { border-right: 0; padding-right: 0; }
+    .text { columns: 1; }
+    .pair { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
-<div class="bill"><div class="frame">
-  <p class="small">&#10059; By Royal Appointment &#10059; London &middot; 1887 &#10059;</p>
-  <p class="by">The Society for Progress &amp; Wonders presents</p>
-  <h1>Grand<br>Exhibition<small>BY GASLIGHT &amp; STEAM</small></h1>
-  <div class="band">Industry &middot; Science &middot; Elegance</div>
+<div class="sheet">
+  <header>
+    <div class="ears">
+      <div>Registered at the<br>General Post Office<br>as a Newspaper</div>
+      <div>Published every<br>Saturday Morning<br>by Gaslight &amp; Co.</div>
+    </div>
+    <h1 class="title">The Gaslight Gazette</h1>
+    <div class="dateline"><span>No. 1,204 &mdash; Vol. XLVI</span><span>London, Saturday, January 16, 1875</span><span>Price Fivepence</span></div>
+  </header>
 
-  <div class="row">
-    <div class="box">
-      <svg class="icon" viewBox="0 0 80 58" fill="none" stroke="#1c130d" stroke-width="2.2">
-        <circle cx="40" cy="34" r="20" fill="#f4e7bd"/><circle cx="40" cy="34" r="16"/><rect x="36" y="6" width="8" height="8" rx="2" fill="#c8932f"/><path d="M40 34 V 22 M40 34 L 49 38"/>
-        <g stroke-width="1.4"><path d="M40 19 v3 M40 49 v-3 M25 34 h3 M55 34 h-3"/></g><path d="M40 6 C 26 -2 10 4 8 14" stroke="#c8932f"/>
-      </svg>
-      <h3>Die Taschenuhr</h3><p>Pr&auml;zision aus Messing &ndash; das Herz des Fortschritts.</p>
-    </div>
-    <div class="box">
-      <svg class="icon" viewBox="0 0 80 58" fill="none" stroke="#1c130d" stroke-width="2.2">
-        <rect x="14" y="30" width="48" height="16" rx="3" fill="#1d5a3c"/><rect x="48" y="12" width="12" height="18" fill="#8c1c24"/><rect x="46" y="8" width="16" height="6" fill="#1c130d"/>
-        <circle cx="26" cy="48" r="9" fill="#c8932f"/><circle cx="26" cy="48" r="3"/><circle cx="54" cy="48" r="9" fill="#c8932f"/><circle cx="54" cy="48" r="3"/>
-        <path d="M54 6 C 50 0 62 -2 58 -6" stroke="#8a4a22" opacity=".7"/>
-      </svg>
-      <h3>Die Dampfmaschine</h3><p>Zahnr&auml;der, Kolben und Rauch &ndash; Industrie in vollem Glanz.</p>
-    </div>
-    <div class="box">
-      <svg class="icon" viewBox="0 0 80 58" fill="none" stroke="#1c130d" stroke-width="2.2">
-        <path d="M18 22 H 54 C 54 44 46 50 36 50 C 26 50 18 44 18 22Z" fill="#f4e7bd"/><path d="M54 26 C 66 24 66 40 52 40"/>
-        <path d="M10 52 H 62" stroke="#1f3a7a"/><path d="M30 14 C 26 8 34 6 30 0 M40 14 C 36 8 44 6 40 0" stroke="#8a4a22" opacity=".7"/>
-        <path d="M24 30 H 48" stroke="#1f3a7a" stroke-width="1.6"/>
-      </svg>
-      <h3>Der Salontee</h3><p>Porzellan, Kerzenlicht und strenge Etikette im Nachmittagssalon.</p>
-    </div>
+  <div class="cols">
+    <article class="main">
+      <h2>The New Opera of Paris Thrown Open</h2>
+      <p class="deck">M. Garnier&rsquo;s great house received the public on the fifth instant, after fifteen years of building.</p>
+      <figure>
+        <img src="https://static.wikia.nocookie.net/aesthetics/images/9/9b/Grand_stairs_of_the_Palais_Garnier,_1860%E2%80%931875,_by_Charles_Garnier.jpeg/revision/latest/scale-to-width-down/900" alt="The grand staircase of the Paris Opera">
+        <figcaption>The Grand Staircase of the new Opera, by M. Charles Garnier.</figcaption>
+      </figure>
+      <div class="text">
+        <p>Our Paris correspondent writes that the new Opera, so long a hoarding upon the Boulevard des Capucines, was at last thrown open on the evening of the fifth, before a company that filled every tier from the parterre to the gallery. The building was begun under the late Empire and is now finished under the Republic, and there are those who say it has outlived both its patrons and its critics.</p>
+        <p>Of the staircase it is impossible to speak with moderation. Marbles of a dozen colours rise in a double flight beneath a painted vault, and the visitor who ascends it is himself made a part of the spectacle; which, we are assured, was precisely the intention of the architect.</p>
+        <p>The orchestra was judged excellent, the acoustics less so in the upper boxes. The gas installation, comprising some thousands of burners, was lit in the space of a few minutes, and the effect upon the gilding drew audible admiration from the house.</p>
+        <p>The cost is variously stated. Our correspondent declines to repeat the figures, which he considers more fit for a ledger than for a newspaper.</p>
+      </div>
+
+      <div class="pair">
+        <section>
+          <h3>Midland Grand Hotel</h3>
+          <h4>The Front at St. Pancras</h4>
+          <figure>
+            <img src="https://static.wikia.nocookie.net/aesthetics/images/6/6a/St_Pancras_Railway_Station,_London,_1868-1874,_by_Sir_George_Gilbert_Scott.jpeg/revision/latest/scale-to-width-down/600" alt="St Pancras station and the Midland Grand Hotel">
+            <figcaption>Mr. G. G. Scott&rsquo;s Gothic front, Euston Road.</figcaption>
+          </figure>
+          <p>The western wing of Mr. Scott&rsquo;s hotel continues to rise, and travellers by the Midland line now alight beneath a roof of iron and glass of a single span, the greatest in the kingdom. The brickwork is red, the stone dressings pale, and the whole is Gothic to the last chimney.</p>
+        </section>
+        <section>
+          <h3>The Palace at Sydenham</h3>
+          <h4>A Retrospect of 1851</h4>
+          <figure>
+            <img src="https://static.wikia.nocookie.net/aesthetics/images/d/d7/Plan_and_elevation_for_the_Crystal_Palace_(London),_1854,_by_Joseph_Paxton.jpeg/revision/latest/scale-to-width-down/600" alt="Plan and elevation of the Crystal Palace">
+            <figcaption>Plan and elevation by the late Sir Joseph Paxton.</figcaption>
+          </figure>
+          <p>Twenty-four years after the Great Exhibition, Sir Joseph Paxton&rsquo;s palace of glass still stands upon Sydenham Hill, whither it was removed from Hyde Park and opened anew in 1854. Its winter garden is much resorted to on Saturdays, the price of admission being one shilling.</p>
+        </section>
+      </div>
+    </article>
+
+    <aside class="side">
+      <h3 style="margin-top:0">Her Majesty</h3>
+      <div class="oval"><img src="https://static.wikia.nocookie.net/aesthetics/images/8/8b/Queen_Victoria_in_1859_by_Winterhalter.jpeg/revision/latest/scale-to-width-down/500" alt="Queen Victoria, after Winterhalter"></div>
+      <p style="text-align:center;font-style:italic;font-size:14px">After the portrait by Winterhalter.<br>The Court remains at Osborne.</p>
+
+      <div class="ad heavy">
+        <div class="sc">By Appointment</div>
+        <div class="big">PATENT GAS<br><span class="red">LAMPS</span></div>
+        <small>Brackets, pendants &amp; hall lanterns in brass and bronze. Fitted in town or country.<br>Oxford Street, W.</small>
+      </div>
+
+      <div class="ad">
+        <div class="fat">Jackson &amp; Graham</div>
+        <small>Cabinet makers. As shewn at the Paris Exhibition.</small>
+        <img src="https://static.wikia.nocookie.net/aesthetics/images/1/1e/Cabinet,_by_Jackson_%26_Graham,_exhibited_at_the_Exposition_Universelle_of_1855_in_Paris.jpeg/revision/latest/scale-to-width-down/500" alt="Cabinet by Jackson and Graham">
+      </div>
+
+      <div class="ad">
+        <div class="sc">Family Mourning</div>
+        <div class="fat red">Black Silks</div>
+        <small>Crape, jet ornaments and bonnets. Orders by letter executed the same day.</small>
+      </div>
+
+      <div class="ad">
+        <div class="big">TEA</div>
+        <small>Pure Indian &amp; China, 2s. 8d. the pound. Carriage paid on six pounds.</small>
+      </div>
+
+      <div class="ad heavy">
+        <div class="fat">Pocket Watches</div>
+        <div class="sc red">Keyless &middot; Gold &amp; Silver</div>
+        <small>English lever movements, warranted for two years. Repairs to chronometers and repeaters.</small>
+        <small><em>Illustrated pamphlet post free.</em></small>
+      </div>
+
+      <div class="ad">
+        <div class="sc">Theatre Royal, Drury Lane</div>
+        <div class="big">THE<br>PANTOMIME</div>
+        <small>Every evening at seven. Morning performances on Wednesdays and Saturdays.</small>
+      </div>
+    </aside>
   </div>
 
-  <p class="quote">&bdquo;Moral, Pflicht und Fortschritt &ndash; unter dem milden Licht der Gaslaternen.&ldquo; <b>&mdash; Programmheft, 1887</b></p>
-  <div class="price"><span>Galerie 1s</span><span>Parkett 2s</span><span>Loge 5s</span></div>
-  <p class="foot">Stil: Victorian &middot; Aesthetics Wiki, CC BY-SA 3.0 &middot; aesthetics.fandom.com/wiki/Victorian</p>
-</div></div>
+  <p class="colophon">An example page in the Victorian aesthetic. Engravings: files from the Aesthetics Wiki licensed for reuse (Wikimedia).
+  Text about the aesthetic after the Aesthetics Wiki, CC BY-SA 3.0 &middot; aesthetics.fandom.com/wiki/Victorian.
+  The newspaper and its articles are invented.</p>
+</div>
 </body>
 </html>

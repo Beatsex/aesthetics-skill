@@ -7,3 +7,5 @@ data/
 *.db
 *.db-wal
 *.db-shm
+examples/*.1280.png
+examples/*.390.png
