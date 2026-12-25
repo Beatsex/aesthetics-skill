@@ -11,6 +11,7 @@ result carries the wiki URL so answers can attribute it.
 """
 from __future__ import annotations
 
+import difflib
 import io
 import json
 import os
@@ -85,6 +86,10 @@ def resolve(conn: sqlite3.Connection, name: str) -> sqlite3.Row:
     if row is None:
         near = [r["slug"] for r in conn.execute(
             "SELECT slug FROM aesthetics WHERE slug LIKE ? ORDER BY length(slug) LIMIT 5", (f"%{s}%",))]
+        if not near:   # misspelt: closest slugs and aliases
+            names = dict(conn.execute("SELECT al.alias, a.slug FROM aliases al JOIN aesthetics a ON a.id=al.aesthetic_id "
+                                      "UNION ALL SELECT slug, slug FROM aesthetics"))
+            near = list(dict.fromkeys(names[m] for m in difflib.get_close_matches(s, names, n=5, cutoff=0.75)))
         hint = f" Did you mean: {', '.join(near)}?" if near else " Try search_aesthetics."
         raise ValueError(f"No aesthetic '{name}'.{hint}")
     return row
@@ -136,19 +141,39 @@ def _vec_candidates(conn: sqlite3.Connection, query: str, n: int) -> list[int]:
     return [r[0] for r in rows]
 
 
+def _filter_ids(conn: sqlite3.Connection, decade: str | None, color: str | None, category: str | None) -> list[int]:
+    def has(needle: str | None, values: list[str]) -> bool:
+        return not needle or any(needle.lower() in v.lower() for v in values)
+
+    return [a["id"] for a in conn.execute("SELECT id, decade, colors_json, categories_json FROM aesthetics")
+            if has(decade, [a["decade"] or ""]) and has(color, _j(a, "colors_json"))
+            and has(category, _j(a, "categories_json"))]
+
+
 def search(conn: sqlite3.Connection, query: str, decade: str | None = None, color: str | None = None,
            category: str | None = None, limit: int = 5, semantic: bool = True) -> list[dict]:
     limit = max(1, min(int(limit), 25))
     filtered = bool(decade or color or category)
     n = 200 if filtered else 60
 
+    # Filter before ranking, so a match far down the list is not cut off.
+    allowed = json.dumps(_filter_ids(conn, decade, color, category)) if filtered else None
+
     ranks: dict[str, dict[int, int]] = {"fts": {}, "semantic": {}}
     q = fts_query(query)
     if q:
         rows = conn.execute(
-            "SELECT rowid FROM chunks_fts WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts, 4.0, 1.0) LIMIT ?", (q, n)
+            "SELECT f.rowid FROM chunks_fts f JOIN chunks c ON c.id = f.rowid WHERE chunks_fts MATCH ?1 "
+            "AND (?2 IS NULL OR c.aesthetic_id IN (SELECT value FROM json_each(?2))) "
+            "ORDER BY bm25(chunks_fts, 4.0, 1.0) LIMIT ?3", (q, allowed, n)
         ).fetchall()
         ranks["fts"] = {r[0]: i for i, r in enumerate(rows)}
+    elif filtered:   # no words to rank by: the aesthetics most articles link to come first
+        rows = conn.execute(
+            "SELECT MIN(c.id) FROM chunks c WHERE c.aesthetic_id IN (SELECT value FROM json_each(?)) GROUP BY c.aesthetic_id "
+            "ORDER BY (SELECT COUNT(*) FROM aesthetic_edges e WHERE e.target_id = c.aesthetic_id) DESC, c.aesthetic_id LIMIT ?",
+            (allowed, n)).fetchall()
+        ranks["filter"] = {r[0]: i for i, r in enumerate(rows)}
     if semantic and query.strip() and _semantic_ready(conn):
         ranks["semantic"] = {cid: i for i, cid in enumerate(_vec_candidates(conn, query, n))}
 
@@ -175,14 +200,11 @@ def search(conn: sqlite3.Connection, query: str, decade: str | None = None, colo
     scored.sort(reverse=True)
 
     out: list[dict] = []
+    allowed_ids = set(json.loads(allowed)) if filtered else None
     for total, aid, best in scored:
+        if allowed_ids is not None and aid not in allowed_ids:   # semantic hits are not filtered yet
+            continue
         a = conn.execute("SELECT * FROM aesthetics WHERE id=?", (aid,)).fetchone()
-        if decade and decade.lower() not in (a["decade"] or "").lower():
-            continue
-        if color and not any(color.lower() in c.lower() for c in _j(a, "colors_json")):
-            continue
-        if category and not any(category.lower() in c.lower() for c in _j(a, "categories_json")):
-            continue
         text = chunks[best]["text"]
         out.append({
             "slug": a["slug"], "title": a["title"], "decade": a["decade"],
@@ -446,7 +468,7 @@ def compact(result: Any) -> str:
 
 
 @mcp.tool(structured_output=False)
-def search_aesthetics(query: str, decade: str | None = None, color: str | None = None,
+def search_aesthetics(query: str = "", decade: str | None = None, color: str | None = None,
                       category: str | None = None, limit: int = 5) -> str:
     """Find aesthetics by keywords or a vibe description.
 
@@ -455,7 +477,7 @@ def search_aesthetics(query: str, decade: str | None = None, color: str | None =
 
     Hybrid full-text + semantic search (semantic only if the local embedding index was built),
     fused with Reciprocal Rank Fusion. Optional filters: decade (e.g. "1980s"), color
-    (e.g. "pink"), category (substring of a wiki category).
+    (e.g. "pink"), category (substring of a wiki category). Filters also work without a query.
     """
     return compact(search(db(), query, decade, color, category, limit))
 
