@@ -13,6 +13,14 @@ They are design judgement, not wiki content.
 - **Type**: a display face that belongs to the period and a text face that stays readable. Name both.
 - **Palette roles**: background, surface, text, accent, highlight. Accent stays under about 10% of the area.
 
+Unless the brief or the aesthetic itself calls for one, these common AI-generated looks are not a choice:
+
+- cream background, high-contrast serif and terracotta accent;
+- near-black page with one acid-green or vermilion accent;
+- identical rounded cards with the same soft shadow, gradient washes, blurred glows;
+- small all-caps label above every heading, pill above the headline, one italic or coloured headline word;
+- numbered sections that are no sequence, arrows on every button, everything fading in on scroll.
+
 ## 2. Type
 
 - Never leave the look to system defaults (`Georgia`, `Times`, `Arial`): they differ per machine and date

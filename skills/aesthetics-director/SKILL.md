@@ -13,6 +13,10 @@ user and try again in a minute.
 
 ## Workflow
 
+**Before searching.** If the brief is too vague to search (no mood, subject or medium to go on), ask at most two
+questions; otherwise just start. An existing brand or design (logo, colours, type, codebase) wins: the aesthetic
+only fills what it leaves open.
+
 1. **Search first.** Call `search_aesthetics` with the user's brief. Write the query in English (the wiki is
    English): translate a German or other brief into concrete keywords first and answer the user in their
    language. Other languages only match when the optional semantic index was built. Use `decade`, `color`, `category` filters when the user names them.
