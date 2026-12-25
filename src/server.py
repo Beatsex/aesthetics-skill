@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Local, read-only Aesthetics Wiki MCP server (stdio).
 
-Run:  uv run server.py          (env AESTHETICS_DB overrides the database path)
+Run:  uv run src/server.py          (env AESTHETICS_DB overrides the database path)
 
 Tools: search_aesthetics, get_aesthetic_profile, traverse_aesthetic_graph,
 compare_aesthetics, get_moodboard_images, extract_color_palette.
@@ -26,7 +26,7 @@ import colors
 import netsafe
 from ingest import EMBED_MODEL, SECTION_ALIASES, slugify
 
-DB_PATH = Path(os.environ.get("AESTHETICS_DB", Path(__file__).with_name("aesthetics.db")))
+DB_PATH = Path(os.environ.get("AESTHETICS_DB", Path(__file__).resolve().parents[1] / "aesthetics.db"))
 ATTRIBUTION = "Aesthetics Wiki contributors, CC BY-SA 3.0 (https://aesthetics.fandom.com)"
 RRF_K = 60
 PILImage.MAX_IMAGE_PIXELS = 50_000_000     # decompression-bomb guard
@@ -40,7 +40,7 @@ RELATIONS = {"related", "subgenre", "parent_genre", "preceded_by", "succeeded_by
 def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
     p = Path(path)
     if not p.exists():
-        raise FileNotFoundError(f"{p} not found - run `uv run ingest.py` first")
+        raise FileNotFoundError(f"{p} not found - run `uv run src/ingest.py` first")
     conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("""CREATE TEMP VIEW IF NOT EXISTS nbr AS
