@@ -1,0 +1,8 @@
+{
+  "name": "aesthetics-skill",
+  "description": "Aesthetics Director plugin",
+  "owner": { "name": "Beatsex" },
+  "plugins": [
+    { "name": "aesthetics-director", "source": "./", "description": "Art direction from the Aesthetics Wiki, offline after the first start" }
+  ]
+}

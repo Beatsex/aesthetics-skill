@@ -56,9 +56,16 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
 _conn: sqlite3.Connection | None = None
 
 
+def auto_download() -> bool:
+    return os.environ.get("AESTHETICS_AUTO_DOWNLOAD") == "1"
+
+
 def db() -> sqlite3.Connection:
     global _conn
     if _conn is None:
+        if auto_download() and not DB_PATH.exists():
+            import setup_data
+            raise RuntimeError(setup_data.start(DB_PATH))
         _conn = connect()
     return _conn
 
@@ -126,7 +133,7 @@ def _vec_candidates(conn: sqlite3.Connection, query: str, n: int) -> list[int]:
 
 
 def search(conn: sqlite3.Connection, query: str, decade: str | None = None, color: str | None = None,
-           category: str | None = None, limit: int = 8, semantic: bool = True) -> list[dict]:
+           category: str | None = None, limit: int = 5, semantic: bool = True) -> list[dict]:
     limit = max(1, min(int(limit), 25))
     filtered = bool(decade or color or category)
     n = 200 if filtered else 60
@@ -177,7 +184,7 @@ def search(conn: sqlite3.Connection, query: str, decade: str | None = None, colo
             "slug": a["slug"], "title": a["title"], "decade": a["decade"],
             "key_colours": _j(a, "colors_json")[:6],
             "matched_section": chunks[best]["section"],
-            "snippet": (text[:240] + "...") if len(text) > 240 else text,
+            "snippet": (text[:140] + "...") if len(text) > 140 else text,
             "matched_by": [name for name, t in ranks.items() if any(c == best for c in t)],
             "score": round(total * 100, 3),
             "url": a["wiki_url"],
@@ -227,7 +234,7 @@ def profile(conn: sqlite3.Connection, slug: str, sections: list[str] | None = No
 
 
 def traverse(conn: sqlite3.Connection, slug: str, relations: list[str] | None = None,
-             max_depth: int = 2, limit: int = 40) -> dict:
+             max_depth: int = 2, limit: int = 20) -> dict:
     a = resolve(conn, slug)
     depth = max(1, min(int(max_depth), 3))
     rels = [r.strip().lower() for r in (relations or [])]
@@ -255,8 +262,6 @@ def traverse(conn: sqlite3.Connection, slug: str, relations: list[str] | None = 
         "start": {"slug": a["slug"], "title": a["title"]}, "max_depth": depth,
         "nodes": [{"slug": r["slug"], "title": r["title"], "depth": r["depth"],
                    "via": r["via"], "from": r["from_slug"]} for r in rows],
-        "legend": "via = relation seen from 'from' towards this node (parent_genre: this node is the parent "
-                  "genre of 'from'; succeeded_by: this node came after 'from').",
         "attribution": ATTRIBUTION,
     }
 
@@ -373,9 +378,14 @@ def palette_result(conn: sqlite3.Connection, slug: str | None, image_url: str | 
 mcp = FastMCP("aesthetics-wiki")
 
 
-@mcp.tool()
+def compact(result: Any) -> str:
+    """JSON without indentation: every space in a tool result costs the user tokens."""
+    return json.dumps(result, ensure_ascii=False, separators=(",", ":"))
+
+
+@mcp.tool(structured_output=False)
 def search_aesthetics(query: str, decade: str | None = None, color: str | None = None,
-                      category: str | None = None, limit: int = 8) -> list[dict]:
+                      category: str | None = None, limit: int = 5) -> str:
     """Find aesthetics by keywords or a vibe description.
 
     Write the query in English: the wiki is English, and other languages only match if the optional
@@ -385,40 +395,41 @@ def search_aesthetics(query: str, decade: str | None = None, color: str | None =
     fused with Reciprocal Rank Fusion. Optional filters: decade (e.g. "1980s"), color
     (e.g. "pink"), category (substring of a wiki category).
     """
-    return search(db(), query, decade, color, category, limit)
+    return compact(search(db(), query, decade, color, category, limit))
 
 
-@mcp.tool()
-def get_aesthetic_profile(slug: str, sections: list[str] | None = None, max_chars_per_section: int = 2500) -> dict:
+@mcp.tool(structured_output=False)
+def get_aesthetic_profile(slug: str, sections: list[str] | None = None, max_chars_per_section: int = 1800) -> str:
     """Infobox facts, relations and the requested sections of one aesthetic.
 
     sections defaults to ["profile", "visuals"]; others: fashion, music, history, media, philosophy,
     criticism ... or ["all"]. The result lists available_sections. Accepts slug, title or an alias.
     """
-    return profile(db(), slug, sections, max_chars_per_section)
+    return compact(profile(db(), slug, sections, max_chars_per_section))
 
 
-@mcp.tool()
-def traverse_aesthetic_graph(slug: str, relations: list[str] | None = None, max_depth: int = 2, limit: int = 40) -> dict:
+@mcp.tool(structured_output=False)
+def traverse_aesthetic_graph(slug: str, relations: list[str] | None = None, max_depth: int = 2, limit: int = 20) -> str:
     """Walk the aesthetic graph (max_depth 1-3). relations: related, subgenre, parent_genre,
-    preceded_by, succeeded_by, overlaps. Use subgenre/preceded_by/succeeded_by for lineage."""
-    return traverse(db(), slug, relations, max_depth, limit)
+    preceded_by, succeeded_by, overlaps. Use subgenre/preceded_by/succeeded_by for lineage.
+    via = how the node relates to 'from' (parent_genre: node is the parent; succeeded_by: node came after)."""
+    return compact(traverse(db(), slug, relations, max_depth, limit))
 
 
-@mcp.tool()
-def compare_aesthetics(slug_a: str, slug_b: str) -> dict:
+@mcp.tool(structured_output=False)
+def compare_aesthetics(slug_a: str, slug_b: str) -> str:
     """Side-by-side comparison: shared/unique colours, motifs and values, direct relation, shared neighbours."""
-    return compare(db(), slug_a, slug_b)
+    return compact(compare(db(), slug_a, slug_b))
 
 
-@mcp.tool()
+@mcp.tool(structured_output=False)
 def get_moodboard_images(slug: str, limit: int = 4, width: int = 448, include_image_blocks: bool = False):
     """Image list (URL, caption, licence) for an aesthetic. With include_image_blocks=true the images are
     downloaded, shrunk locally to `width` px and returned as image blocks (costs context - use sparingly)."""
     conn = db()
     meta = moodboard(conn, slug, limit, width)
     if not include_image_blocks:
-        return meta
+        return compact(meta)
     blocks = []
     for item in meta["images"]:
         try:
@@ -427,16 +438,19 @@ def get_moodboard_images(slug: str, limit: int = 4, width: int = 448, include_im
         except Exception as exc:   # one bad image must not sink the board
             item["included"] = False
             item["error"] = str(exc)[:160]
-    return [meta, *blocks]
+    return [compact(meta), *blocks]
 
 
-@mcp.tool()
+@mcp.tool(structured_output=False)
 def extract_color_palette(slug: str | None = None, image_url: str | None = None,
                           local_path: str | None = None, k: int = 5) -> dict:
     """Dominant colours (hex, share, Tailwind match) of an aesthetic's hero image, an image URL, or a local
     file. Give exactly one of slug / image_url / local_path. Never pass base64."""
-    return palette_result(db(), slug, image_url, local_path, k)
+    return compact(palette_result(db(), slug, image_url, local_path, k))
 
 
 if __name__ == "__main__":
+    if auto_download() and not DB_PATH.exists():
+        import setup_data
+        setup_data.start(DB_PATH)
     mcp.run(transport="stdio")

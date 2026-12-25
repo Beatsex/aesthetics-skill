@@ -17,7 +17,8 @@ Getting the dump and registering the server: see `README.md`.
 
 ## Layout
 
-- `src/` – `server.py` (MCP tools), `ingest.py` (dump to SQLite), `colors.py`, `netsafe.py`, `tailwind_colors.json`
+- `src/` – `server.py` (MCP tools), `ingest.py` (dump to SQLite), `colors.py`, `netsafe.py`, `setup_data.py` (first-run download), `tailwind_colors.json`
+- `.claude-plugin/` – plugin and marketplace manifest
 - `tests/` – pytest, with a tiny wiki fixture in `conftest.py`
 - `skills/aesthetics-director/` – the skill that ships to users
 - `.claude/skills/verify/` – how to prove a change works

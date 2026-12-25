@@ -1,0 +1,19 @@
+{
+  "name": "aesthetics-director",
+  "version": "0.1.0",
+  "description": "Art-direction skill and local, read-only MCP server over the Aesthetics Wiki",
+  "author": { "name": "Beatsex" },
+  "repository": "https://github.com/Beatsex/aesthetics-skill",
+  "license": "MIT",
+  "mcpServers": {
+    "aesthetics-wiki": {
+      "command": "uv",
+      "args": ["run", "--project", "${CLAUDE_PLUGIN_ROOT}", "python", "${CLAUDE_PLUGIN_ROOT}/src/server.py"],
+      "env": {
+        "AESTHETICS_AUTO_DOWNLOAD": "1",
+        "AESTHETICS_DB": "${CLAUDE_PLUGIN_DATA}/aesthetics.db",
+        "UV_PROJECT_ENVIRONMENT": "${CLAUDE_PLUGIN_DATA}/venv"
+      }
+    }
+  }
+}

@@ -7,7 +7,20 @@ Claude plan.
 Content is © Aesthetics Wiki contributors, licensed **CC BY-SA 3.0** – always attribute (every tool result carries the
 wiki URL and an `attribution` field).
 
-## Quick start
+## Install as a Claude Code plugin
+
+Needs [uv](https://docs.astral.sh/uv/). In Claude Code:
+
+```
+/plugin marketplace add Beatsex/aesthetics-skill
+/plugin install aesthetics-director@aesthetics-skill
+```
+
+That installs the skill and the MCP server. On its first start the server installs its Python packages, downloads the
+official wiki dump and builds the index in the plugin's data folder; until that is done the tools answer with "retry in
+about a minute". The plugin uses full-text search only. To get newer wiki data, delete `aesthetics.db` from that folder.
+
+## Manual setup
 
 ```bash
 uv sync                                   # core deps (add --extra embed for semantic search)
@@ -58,7 +71,7 @@ Claude Desktop (`claude_desktop_config.json`, then fully restart):
 
 | Tool | What it does |
 | --- | --- |
-| `search_aesthetics(query, decade?, color?, category?, limit=8)` | FTS5 (porter) + optional sqlite-vec semantic search, fused with RRF (k = 60). Queries are sanitised, so `-`, quotes etc. never break `MATCH`. Filler words are ignored. Write queries in English unless the semantic index is built. |
+| `search_aesthetics(query, decade?, color?, category?, limit=5)` | FTS5 (porter) + optional sqlite-vec semantic search, fused with RRF (k = 60). Queries are sanitised, so `-`, quotes etc. never break `MATCH`. Filler words are ignored. Write queries in English unless the semantic index is built. |
 | `get_aesthetic_profile(slug, sections=["profile","visuals"])` | Infobox facts, relations, and only the sections you ask for (`["all"]` for everything). Accepts slug, title or alias/redirect. |
 | `traverse_aesthetic_graph(slug, relations?, max_depth=2)` | Recursive CTE over `aesthetic_edges`, depth ≤ 3. Relations: `related`, `subgenre`, `parent_genre`, `preceded_by`, `succeeded_by`, `overlaps`. |
 | `compare_aesthetics(slug_a, slug_b)` | Shared/unique colours, motifs, values; direct relations; shared neighbours. |
@@ -83,6 +96,11 @@ Facts verified against the real dump (they differ from what the wiki UI suggests
 * **Image URLs:** the dump contains no CDN URLs and `Special:FilePath` is blocked (403) for non-browser clients. The
   CDN path is rebuilt from the MD5 of the file name (`static.wikia.nocookie.net/aesthetics/images/<h0>/<h01>/<name>/revision/latest`)
   and scaled copies use `…/scale-to-width-down/<px>`.
+
+## Licence
+
+The code is MIT (see `LICENSE`). Wiki content stays CC BY-SA 3.0. Fonts embedded in `examples/after/` are under the
+SIL Open Font License 1.1.
 
 ## Agent skill
 
