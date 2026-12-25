@@ -1,6 +1,6 @@
 # Building pages and UI from an aesthetic
 
-The wiki gives motifs, colours and mood. It does not give a layout. These rules close that gap.
+The wiki gives motifs, colours and mood. It does not give a layout, so these rules do.
 They are design judgement, not wiki content.
 
 ## 1. Plan before code (write these down, briefly)
