@@ -69,6 +69,8 @@ def test_compare(conn):
     assert [x.lower() for x in c["colours"]["shared"]] == ["pink"]
     assert "stars" in c["motifs"]["shared"] and "Joy" not in c["values"]["only_a"]
     assert {r["relation"] for r in c["direct_relations"]} >= {"related", "succeeded_by"}
+    pairs = [(r["from"], r["relation"], r["to"]) for r in c["direct_relations"]]
+    assert len(pairs) == len(set(pairs))
     assert c["shared_neighbours"] == []            # alpha<->beta share no third neighbour in the fixture
 
 
