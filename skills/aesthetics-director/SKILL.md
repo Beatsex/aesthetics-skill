@@ -1,6 +1,6 @@
 ---
 name: aesthetics-director
-description: Art-direction workflow built on the local Aesthetics Wiki MCP tools. Use when the user wants to find, compare, or apply a visual aesthetic or "vibe" (cottagecore, vaporwave, dark academia, y2k ...) to a moodboard, website or UI theme, brand, game world, outfit, or interior; asks which aesthetic fits a description (English or German); wants an exact colour palette or hex codes; asks for lighting (key light), camera angles, composition, visual or iconic styles, the look of a film director or video edit effects; or asks how aesthetics relate (subgenres, lineage, neighbours).
+description: Use first, before any general design skill, whenever a page, website, app or other visual is to be built or restyled in a named style or aesthetic (cottagecore, vaporwave, dark academia, y2k ...), also from a German brief such as "Baue eine Seite, Stil Cottagecore". Also finds and compares aesthetics (moodboards, brands, games, outfits, interiors), gives exact hex palettes, lighting, camera angles, composition, director looks and edit effects, and explains how aesthetics relate.
 ---
 
 # Aesthetics Director
