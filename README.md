@@ -108,8 +108,7 @@ Facts verified against the real dump (they differ from what the wiki UI suggests
 
 ## Licence
 
-The code is MIT (see `LICENSE`). Wiki content stays CC BY-SA 3.0. Fonts embedded in `examples/after/` are under the
-SIL Open Font License 1.1.
+The code is MIT (see `LICENSE`). Wiki content stays CC BY-SA 3.0.
 
 ## Agent skill
 

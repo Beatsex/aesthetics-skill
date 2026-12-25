@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Prove a change to aesthetics-skill works before calling it done. Use after editing anything in src/, tests/, skills/ or examples/.
+description: Prove a change to aesthetics-skill works before calling it done. Use after editing anything in src/, tests/ or skills/.
 ---
 
 # Verify
@@ -16,5 +16,3 @@ Report what you ran and what it printed. "Should work" is not a result.
    you changed. If the dump is missing, say that this step was skipped.
 4. **Skill changes** (`skills/aesthetics-director/`): run one realistic brief with the MCP server connected and
    check the answer against "Output structure" and "Rules" in the skill. The tests only check names and frontmatter.
-5. **Demo pages** (`examples/`): open the page in a browser, take a screenshot at desktop and phone width, look at
-   both, and check them against `docs/DESIGN.md`.
