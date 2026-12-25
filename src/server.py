@@ -19,6 +19,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from mcp.server.fastmcp import FastMCP, Image as McpImage
 from PIL import Image as PILImage
 
@@ -353,6 +355,19 @@ def resized_jpeg(img: PILImage.Image, width: int) -> bytes:
     return buf.getvalue()
 
 
+def _first_loadable(conn: sqlite3.Connection, a: sqlite3.Row) -> tuple[sqlite3.Row, PILImage.Image]:
+    """The hero image, or the next one when the wiki has deleted it or it cannot be decoded."""
+    rows = _images_for(conn, a, 4)
+    if not rows:
+        raise ValueError(f"{a['title']} has no images in the index")
+    for row in rows:
+        try:
+            return row, load_image(url=scaled(row["image_url"], 256))   # a small copy is plenty for clustering
+        except (httpx.HTTPStatusError, ValueError) as exc:   # an unreachable host still fails at once
+            error = exc
+    raise error
+
+
 def palette_result(conn: sqlite3.Connection, slug: str | None, image_url: str | None,
                    local_path: str | None, k: int) -> dict:
     sources = [x for x in (slug, image_url, local_path) if x]
@@ -361,11 +376,8 @@ def palette_result(conn: sqlite3.Connection, slug: str | None, image_url: str | 
     result: dict[str, Any] = {}
     if slug:
         a = resolve(conn, slug)
-        rows = _images_for(conn, a, 1)
-        if not rows:
-            raise ValueError(f"{a['title']} has no images in the index")
-        img = load_image(url=scaled(rows[0]["image_url"], 256))   # a small copy is plenty for colour clustering
-        result.update({"aesthetic": a["slug"], "source_image": rows[0]["filename"],
+        row, img = _first_loadable(conn, a)
+        result.update({"aesthetic": a["slug"], "source_image": row["filename"],
                        "declared_key_colours": _j(a, "colors_json"), "page": a["wiki_url"]})
     else:
         img = load_image(url=image_url, local_path=local_path)

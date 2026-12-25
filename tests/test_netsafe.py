@@ -94,6 +94,24 @@ def test_palette_tool_inputs(conn, tmp_path):
         server.palette_result(conn, None, "http://127.0.0.1/x.png", None, 3)
 
 
+def test_palette_skips_a_deleted_hero_image(conn, monkeypatch):
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        if len(asked) == 1:
+            req = httpx.Request("GET", url)
+            raise httpx.HTTPStatusError("404", request=req, response=httpx.Response(404, request=req))
+        buf = io.BytesIO()
+        Image.new("RGB", (8, 8), (255, 128, 0)).save(buf, "PNG")
+        return buf.getvalue(), "image/png"
+
+    monkeypatch.setattr(netsafe, "fetch_bytes", fetch)
+    res = server.palette_result(conn, "alpha-core", None, None, 1)
+    assert len(asked) == 2 and res["source_image"] == "Alpha2.jpg"
+    assert res["palette"][0]["hex"] == "#ff8000"
+
+
 def test_resized_jpeg_shrinks():
     big = Image.new("RGB", (2000, 1000), (1, 2, 3))
     out = Image.open(io.BytesIO(server.resized_jpeg(big, 448)))
