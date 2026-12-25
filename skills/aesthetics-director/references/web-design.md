@@ -5,6 +5,10 @@ They are design judgement, not wiki content.
 
 ## 1. Plan before code (write these down, briefly)
 
+- **Look first.** See 2-3 pictures of the aesthetic (the user's references, or `get_moodboard_images` with
+  `include_image_blocks`, `limit` 3). If none load, ask the user for some; wiki text alone does not show the
+  look. Note how they use photography, type, colour and layering, and build from that.
+
 - **One concept**: a printed or made object of that world (timetable, record sleeve, seed catalogue, arcade
   cabinet). Take its whole format from it: grid, order, hierarchy, how it sets type. A hero, menu, text
   block, list and info box with that theme painted on top is still the default landing page.
@@ -13,8 +17,8 @@ They are design judgement, not wiki content.
 - **Type**: a display face that belongs to the period and a text face that stays readable. Name both.
 - **Palette roles**: background, surface, text, accent, highlight. Accent stays under about 10% of the area.
 
-Unless the user or their brand asks for one, these common AI-generated looks are not a choice. A wiki motif
-(blur, glow, neon, bokeh) is no reason: faked in CSS it reads as generated.
+Unless the user or their brand asks for one, these common AI-generated looks are not a choice. Blur, glow or bokeh belong
+in a photo the references show that way; faked with CSS shapes they read as generated.
 
 - cream background, high-contrast serif and terracotta accent;
 - near-black page with one acid-green or vermilion accent;
@@ -45,8 +49,9 @@ Unless the user or their brand asks for one, these common AI-generated looks are
   A crude icon of an engine or an insect looks worse than none.
 - For figurative imagery, use a `redistributable: true` image or the user's own, with credit; otherwise
   leave a clearly labelled placeholder.
-- No photo, no imitation of one (scenery from gradients and dots). Design a typographic print object instead
-  and tell the user which photo would help.
+- If the references are carried by photography, ask for photos before building and say what they should show.
+  Do not imitate one (scenery from gradients and dots). Without photos, say plainly that the result will be
+  far from the style.
 
 ## Copy
 
