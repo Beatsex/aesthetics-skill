@@ -2,7 +2,7 @@
 """Build ``aesthetics.db`` from the official Aesthetics Wiki (Fandom) XML dump.
 
 Usage:
-    uv run ingest.py [--xml data/aesthetics_pages_current.xml] [--db aesthetics.db] [--embed]
+    uv run src/ingest.py [--xml data/aesthetics_pages_current.xml] [--db aesthetics.db] [--embed]
 
 Everything runs offline against the dump: no live scraping of Fandom.
 

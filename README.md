@@ -18,8 +18,8 @@ curl -o data/aesthetics_pages_current.xml.7z \
 uv run --with py7zr python -c "import py7zr; py7zr.SevenZipFile('data/aesthetics_pages_current.xml.7z').extractall('data')"
 # (or download via https://aesthetics.fandom.com/wiki/Special:Statistics and extract with 7-Zip)
 
-uv run ingest.py                          # ~5 s -> aesthetics.db
-uv sync --extra embed && uv run ingest.py --embed   # optional: + local multilingual-e5-base / sqlite-vec index
+uv run src/ingest.py                      # ~5 s -> aesthetics.db
+uv sync --extra embed && uv run src/ingest.py --embed   # optional: + local multilingual-e5-base / sqlite-vec index
 uv run pytest                             # tests run on a tiny fixture, no dump needed
 ```
 
@@ -27,7 +27,7 @@ uv run pytest                             # tests run on a tiny fixture, no dump
 ~64 MB, queries ≈ 60 ms). Without it the server transparently falls back to FTS5-only search. Behind a TLS-inspecting
 proxy set `SSL_CERT_FILE` to your CA bundle (never disable verification).
 
-Refresh monthly: re-download the dump and re-run `ingest.py` (the DB is rebuilt from scratch).
+Refresh monthly: re-download the dump and re-run `src/ingest.py` (the DB is rebuilt from scratch).
 
 ## Register the server
 
@@ -36,7 +36,7 @@ Use **absolute paths**.
 Claude Code:
 
 ```bash
-claude mcp add aesthetics-wiki -- uv run --project /ABS/PATH/aesthetics-skill python /ABS/PATH/aesthetics-skill/server.py
+claude mcp add aesthetics-wiki -- uv run --project /ABS/PATH/aesthetics-skill python /ABS/PATH/aesthetics-skill/src/server.py
 ```
 
 Claude Desktop (`claude_desktop_config.json`, then fully restart):
@@ -46,7 +46,7 @@ Claude Desktop (`claude_desktop_config.json`, then fully restart):
   "mcpServers": {
     "aesthetics-wiki": {
       "command": "uv",
-      "args": ["run", "--project", "/ABS/PATH/aesthetics-skill", "python", "/ABS/PATH/aesthetics-skill/server.py"]
+      "args": ["run", "--project", "/ABS/PATH/aesthetics-skill", "python", "/ABS/PATH/aesthetics-skill/src/server.py"]
     }
   }
 }
@@ -66,7 +66,7 @@ Claude Desktop (`claude_desktop_config.json`, then fully restart):
 | `extract_color_palette(slug? \| image_url? \| local_path?, k=5)` | Seeded K-Means in CIELAB → hex, share, nearest Tailwind v3 colour by CIEDE2000. |
 
 Image inputs are **never base64**: a local path or an `http(s)` URL. URLs are SSRF-checked (public IPs only, ports
-80/443, every redirect hop re-checked, 8 MB cap, `image/*` only) – see `netsafe.py` for the one documented residual risk.
+80/443, every redirect hop re-checked, 8 MB cap, `image/*` only) – see `src/netsafe.py` for the one documented residual risk.
 
 ## What is in the database
 
