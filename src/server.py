@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import numpy as np
 
 from mcp.server.fastmcp import FastMCP, Image as McpImage
 from PIL import Image as PILImage
@@ -282,7 +283,7 @@ def compare(conn: sqlite3.Connection, slug_a: str, slug_b: str) -> dict:
                 "only_b": [v for k, v in db_.items() if k not in da]}
 
     direct = [{"from": r["a"], "relation": r["rel"], "to": r["b"]} for r in conn.execute(
-        "SELECT sa.slug AS a, n.rel, sb.slug AS b FROM nbr n JOIN aesthetics sa ON sa.id=n.src "
+        "SELECT DISTINCT sa.slug AS a, n.rel, sb.slug AS b FROM nbr n JOIN aesthetics sa ON sa.id=n.src "
         "JOIN aesthetics sb ON sb.id=n.nid WHERE n.src=? AND n.nid=?", (a["id"], b["id"]))]
     shared_nbrs = [r["title"] for r in conn.execute(
         "SELECT DISTINCT t.title FROM nbr x JOIN nbr y ON x.nid=y.nid JOIN aesthetics t ON t.id=x.nid "
@@ -355,16 +356,31 @@ def resized_jpeg(img: PILImage.Image, width: int) -> bytes:
     return buf.getvalue()
 
 
+def _near_white_share(img: PILImage.Image) -> float:
+    small = img.convert("RGBA")
+    small.thumbnail((64, 64))
+    px = np.asarray(small)
+    visible = px[px[..., 3] > 127]
+    return float((visible[:, :3].min(axis=1) >= 245).mean()) if len(visible) else 1.0
+
+
 def _first_loadable(conn: sqlite3.Connection, a: sqlite3.Row) -> tuple[sqlite3.Row, PILImage.Image]:
-    """The hero image, or the next one when the wiki has deleted it or it cannot be decoded."""
+    """The hero image, or a later one when the wiki has deleted it, it cannot be decoded or it is mostly white."""
     rows = _images_for(conn, a, 4)
     if not rows:
         raise ValueError(f"{a['title']} has no images in the index")
+    mostly_white = None
     for row in rows:
         try:
-            return row, load_image(url=scaled(row["image_url"], 256))   # a small copy is plenty for clustering
+            img = load_image(url=scaled(row["image_url"], 256))   # a small copy is plenty for clustering
         except (httpx.HTTPStatusError, ValueError) as exc:   # an unreachable host still fails at once
             error = exc
+            continue
+        if _near_white_share(img) <= 0.5:
+            return row, img
+        mostly_white = mostly_white or (row, img)
+    if mostly_white:   # a white aesthetic, or nothing better: keep the first one that loaded
+        return mostly_white
     raise error
 
 

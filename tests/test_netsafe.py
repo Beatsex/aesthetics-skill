@@ -112,6 +112,27 @@ def test_palette_skips_a_deleted_hero_image(conn, monkeypatch):
     assert res["palette"][0]["hex"] == "#ff8000"
 
 
+@pytest.mark.parametrize("second, chosen, hexcode", [((255, 128, 0), "Alpha2.jpg", "#ff8000"),
+                                                    ((255, 255, 255), None, "#ffffff")])
+def test_palette_passes_over_a_mostly_white_image(conn, monkeypatch, second, chosen, hexcode):
+    colours = iter([(255, 255, 255)])
+    asked = []
+
+    def fetch(url):
+        asked.append(url)
+        buf = io.BytesIO()
+        Image.new("RGB", (8, 8), next(colours, second)).save(buf, "PNG")
+        return buf.getvalue(), "image/png"
+
+    monkeypatch.setattr(netsafe, "fetch_bytes", fetch)
+    res = server.palette_result(conn, "alpha-core", None, None, 1)
+    assert res["palette"][0]["hex"] == hexcode
+    if chosen:
+        assert res["source_image"] == chosen
+    else:                      # everything is white: the first image stays
+        assert res["source_image"] != "Alpha2.jpg"
+
+
 def test_resized_jpeg_shrinks():
     big = Image.new("RGB", (2000, 1000), (1, 2, 3))
     out = Image.open(io.BytesIO(server.resized_jpeg(big, 448)))
