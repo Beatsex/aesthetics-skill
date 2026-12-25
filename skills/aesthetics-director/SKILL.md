@@ -20,7 +20,9 @@ only fills what it leaves open.
 1. **Search first.** Call `search_aesthetics` with the user's brief. Write the query in English (the wiki is
    English): translate a German or other brief into concrete keywords first and answer the user in their
    language. Other languages only match when the optional semantic index was built. Use `decade`, `color`, `category` filters when the user names them.
-   Take the top 3 candidates; do not stop at the first hit.
+   Search ranks by matching words, so a fitting aesthetic may only come fourth or
+   only for other words: run a second search worded differently (places, objects, mood; add `decade` when the
+   brief names a time), read all hits, and pick up to 3 candidates by their motifs, not by their rank.
 2. **Verify the neighbourhood.** For the strongest candidate(s) call `traverse_aesthetic_graph`:
    `relations: ["subgenre", "parent_genre"]` to find a more precise variant or parent, and
    `["preceded_by", "succeeded_by"]` for lineage. Prefer the most specific aesthetic that still fits; name the
@@ -36,6 +38,8 @@ only fills what it leaves open.
    and Tailwind match, and mention the wiki's declared `key_colours` alongside. If the two disagree (photos carry
    skin, sky, shadow), say so and let the declared colours steer accent choices and the extracted ones steer
    backgrounds/neutrals. Never present a made-up hex as "the" palette.
+   If the tool fails (image host unreachable, no usable images), do not stop and do not retry: say so, take the
+   declared `key_colours`, choose hexes for them yourself and label every one as your own design judgement.
 6. **Images: metadata by default.** `get_moodboard_images` returns URLs and licences without loading pixels.
    Only set `include_image_blocks: true` when the user wants a visual critique or moodboard review, with a small
    `limit` (2-4) and `width` 448. Images stay in context and are re-billed every turn, so suggest a fresh chat
@@ -48,7 +52,8 @@ only fills what it leaves open.
 
 - **Pick**: aesthetic name (+ decade) in one sentence, and why it fits the brief.
 - **Alternatives / blend**: 1-2 runners-up with the deciding difference.
-- **Palette**: 5 colours as `#hex - role (background / surface / text / accent / highlight)`, from the tool.
+- **Palette**: 5 colours as `#hex - role (background / surface / text / accent / highlight)`, from the tool (if it
+  failed: chosen from the declared colours and marked as such).
 - **Motifs & materials**: 5-8 concrete items from the profile (not generic adjectives).
 - **Application**: 3-6 specific decisions for the user's medium (type style, layout density, imagery, texture,
   copy tone, soundtrack...). Mark what is wiki-derived and what is your own design judgement.

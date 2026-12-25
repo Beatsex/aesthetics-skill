@@ -31,3 +31,19 @@ def test_reports_overflow_or_says_it_could_not_check(tmp_path):
     assert "body covers" in check(tmp_path, "gap.html").stdout
     result = check(tmp_path, "wide.html")
     assert result.returncode == 1 and "horizontal overflow" in result.stdout
+
+
+def test_warns_when_blocks_touch_but_not_for_full_width_bands(tmp_path):
+    head = "<style>body{margin:0;font-family:serif}section{margin:0 40px}p{margin:0}</style>"
+    box = "<section style='background:#ddd'><p>Box</p></section>"
+    (tmp_path / "glued.html").write_text(head + "<section style='border-bottom:1px solid'><p>List</p></section>" + box)
+    (tmp_path / "spaced.html").write_text(head + "<section><p>List</p></section>"
+                                          + box.replace("background", "margin-top:40px;background"))
+    (tmp_path / "bands.html").write_text(head + "<section style='margin:0;background:#ddd'><p>A</p></section>"
+                                         "<section style='margin:0;background:#bbb'><p>B</p></section>")
+    result = check(tmp_path, "glued.html")
+    if result.returncode == 3:
+        pytest.skip("Playwright is not installed")
+    assert "blocks touch" in result.stdout, result.stdout
+    for name in ("spaced.html", "bands.html"):
+        assert "blocks touch" not in check(tmp_path, name).stdout

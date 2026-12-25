@@ -9,7 +9,8 @@
 // Writes a full-page screenshot next to each page: <name>.1280.png and <name>.390.png.
 // ERRORS (must fix): horizontal overflow, background not covering the page, failed/broken requests,
 //                    fonts falling back to system fonts, console errors.
-// WARNINGS (look at them): low contrast, graphics over text, small graphics cut off, tiny text.
+// WARNINGS (look at them): low contrast, graphics over text, small graphics cut off, tiny text,
+//                          neighbouring blocks touching without space.
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -53,6 +54,49 @@ function inPage() {
     if (cs.visibility === 'hidden' || cs.display === 'none' || el.closest('svg')) return false;
     return [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   });
+
+  // Neighbouring blocks whose visible content touches, e.g. a box glued to the list above it (usually a CSS rule
+  // overriding a margin or padding). Two full-width coloured bands meeting is intended, and tight text on text is
+  // typography: neither is reported.
+  const inFlow = (el) => {
+    const cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && !['absolute', 'fixed', 'sticky'].includes(cs.position);
+  };
+  const ink = (el, found = []) => {
+    if (!inFlow(el)) return found;
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    const add = (top, bottom, left, right, band, text) => { if (right > left) found.push({ top, bottom, band, text }); };
+    const band = r.width >= de.clientWidth - 1;
+    const line = (side) => parseFloat(cs[`border${side}Width`]) > 0 && !/rgba\(.*, 0\)|transparent/.test(cs[`border${side}Color`]);
+    if ((painted(cs) || cs.backgroundImage !== 'none') && r.height) add(r.top, r.bottom, r.left, r.right, band);
+    else {
+      if (line('Top')) add(r.top, r.top, r.left, r.right, false);
+      if (line('Bottom')) add(r.bottom, r.bottom, r.left, r.right, false);
+    }
+    if (el.matches('img, svg, canvas, video, iframe, input, button, select, textarea')) add(r.top, r.bottom, r.left, r.right, band);
+    if (el.tagName === 'svg') return found;
+    for (const n of el.childNodes) {
+      if (n.nodeType === 1) ink(n, found);
+      else if (n.nodeType === 3 && n.textContent.trim()) {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const t of range.getClientRects()) add(t.top, t.bottom, t.left, t.right, false, true);
+      }
+    }
+    return found;
+  };
+  const parents = new Set([body, ...document.querySelectorAll('main'), ...[...document.querySelectorAll('section')].map((s) => s.parentElement)]);
+  for (const parent of parents) {
+    const blocks = [...parent.children].filter((el) => inFlow(el) && el.getBoundingClientRect().height > 0)
+      .map((el) => ({ el, boxes: ink(el) })).filter((b) => b.boxes.length);
+    for (let i = 1; i < blocks.length; i++) {
+      const above = blocks[i - 1].boxes.reduce((a, b) => (b.bottom > a.bottom ? b : a));
+      const below = blocks[i].boxes.reduce((a, b) => (b.top < a.top ? b : a));
+      const gap = below.top - above.bottom;
+      if (gap > -2 && gap < 8 && !(above.band && below.band) && !(above.text && below.text))
+        out.warnings.push(`blocks touch (${Math.max(0, Math.round(gap))}px apart): ${label(blocks[i - 1].el)} and ${label(blocks[i].el)}`);
+    }
+  }
 
   const loaded = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '').toLowerCase()));
   const fallback = new Map();
