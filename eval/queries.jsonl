@@ -1,0 +1,16 @@
+{"lang":"en","query":"cozy countryside life with baking and wildflowers","expect":["cottagecore"]}
+{"lang":"en","query":"scholarly old library candlelight tweed","expect":["dark-academia"]}
+{"lang":"en","query":"neon grid sunset 80s retro music","expect":["synthwave","vaporwave"]}
+{"lang":"en","query":"glossy blue sky water bubbles 2000s technology","expect":["frutiger-aero"]}
+{"lang":"en","query":"pastel mall nostalgia greek statues glitch","expect":["vaporwave"]}
+{"lang":"en","query":"brass gears steam powered victorian machines","expect":["steampunk"]}
+{"lang":"en","query":"fairies mushrooms enchanted forest","expect":["fairycore","goblincore"]}
+{"lang":"en","query":"neon dystopian city hackers rain","expect":["cyberpunk"]}
+{"lang":"de","query":"gemütliches Landleben mit Backen und Wildblumen","expect":["cottagecore"]}
+{"lang":"de","query":"alte Bibliothek, Kerzenlicht, Gelehrsamkeit","expect":["dark-academia"]}
+{"lang":"de","query":"Neonraster und Sonnenuntergang im Stil der 80er","expect":["synthwave","vaporwave"]}
+{"lang":"de","query":"glänzender blauer Himmel, Wasserblasen, Technik der 2000er","expect":["frutiger-aero"]}
+{"lang":"de","query":"Zahnräder und Dampfmaschinen aus Messing","expect":["steampunk"]}
+{"lang":"de","query":"Feen und Pilze im verzauberten Wald","expect":["fairycore","goblincore"]}
+{"lang":"de","query":"düstere Zukunftsstadt mit Hackern und Regen","expect":["cyberpunk"]}
+{"lang":"de","query":"schlichtes, ruhiges Design mit viel Holz aus Japan","expect":["wabi-sabi","japandi"]}

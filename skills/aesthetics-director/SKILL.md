@@ -12,9 +12,9 @@ invent wiki facts or hex codes from memory.
 
 ## Workflow
 
-1. **Search first.** Call `search_aesthetics` with the user's brief. Pass the brief as written (the index is
-   English, but German vibe descriptions work when the semantic index is built; if results look off for German,
-   retry with an English paraphrase). Use `decade`, `color`, `category` filters when the user names them.
+1. **Search first.** Call `search_aesthetics` with the user's brief. Write the query in English (the wiki is
+   English): translate a German or other brief into concrete keywords first and answer the user in their
+   language. Other languages only match when the optional semantic index was built. Use `decade`, `color`, `category` filters when the user names them.
    Take the top 3-5 candidates; do not stop at the first hit.
 2. **Verify the neighbourhood.** For the strongest candidate(s) call `traverse_aesthetic_graph`:
    `relations: ["subgenre", "parent_genre"]` to find a more precise variant or parent, and

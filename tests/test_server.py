@@ -89,3 +89,8 @@ def test_scaled_url():
 def test_moodboard_exposes_scaled_thumbnail_url(conn):
     img = server.moodboard(conn, "alpha-core", width=300)["images"][0]
     assert img["thumb_url"] == img["url"] + "/scale-to-width-down/300"
+
+
+def test_fts_query_drops_filler_words_but_never_everything():
+    assert server.fts_query("Feen und Pilze with the moss") == '"Feen" OR "Pilze" OR "moss"'
+    assert server.fts_query("the of") == '"the" OR "of"'

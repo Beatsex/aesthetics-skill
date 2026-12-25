@@ -84,9 +84,16 @@ def _j(row: sqlite3.Row, col: str) -> list[str]:
 
 
 # --------------------------------------------------------------------------- search
+# Filler words that match nearly every article and drown the words that describe a vibe.
+STOPWORDS = frozenset("""a an and are as at by for from in into is it its like of on or some something that the
+their this to very with aber als am an auf aus bei das dem den der des die ein eine einem einen einer für im in
+ist mit nach oder sehr so und viel vom von wie zu zum zur""".split())
+
+
 def fts_query(q: str) -> str:
     """Turn arbitrary user text into a safe FTS5 MATCH expression (OR of quoted tokens)."""
-    tokens = re.findall(r"\w+", q, flags=re.UNICODE)[:12]
+    tokens = re.findall(r"\w+", q, flags=re.UNICODE)
+    tokens = ([t for t in tokens if t.lower() not in STOPWORDS] or tokens)[:12]
     return " OR ".join(f'"{t}"' for t in tokens)
 
 
@@ -369,7 +376,10 @@ mcp = FastMCP("aesthetics-wiki")
 @mcp.tool()
 def search_aesthetics(query: str, decade: str | None = None, color: str | None = None,
                       category: str | None = None, limit: int = 8) -> list[dict]:
-    """Find aesthetics by keywords or a vibe description (English or German).
+    """Find aesthetics by keywords or a vibe description.
+
+    Write the query in English: the wiki is English, and other languages only match if the optional
+    local embedding index was built. Translate the user's brief first.
 
     Hybrid full-text + semantic search (semantic only if the local embedding index was built),
     fused with Reciprocal Rank Fusion. Optional filters: decade (e.g. "1980s"), color
