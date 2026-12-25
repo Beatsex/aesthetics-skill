@@ -5,19 +5,21 @@ They are design judgement, not wiki content.
 
 ## 1. Plan before code (write these down, briefly)
 
-- **One concept**: a real object or format of that world the page behaves like (playbill, record sleeve,
-  seed catalogue, arcade cabinet). The structure comes from it. A centred hero, three equal cards and a
-  button is the default to reject unless the object really looks like that.
+- **One concept**: a printed or made object of that world (timetable, record sleeve, seed catalogue, arcade
+  cabinet). Take its whole format from it: grid, order, hierarchy, how it sets type. A hero, menu, text
+  block, list and info box with that theme painted on top is still the default landing page.
 - **One signature element**: the single thing someone would remember. Spend most of the effort there and
   keep the rest quieter.
 - **Type**: a display face that belongs to the period and a text face that stays readable. Name both.
 - **Palette roles**: background, surface, text, accent, highlight. Accent stays under about 10% of the area.
 
-Unless the brief or the aesthetic itself calls for one, these common AI-generated looks are not a choice:
+Unless the user or their brand asks for one, these common AI-generated looks are not a choice. A wiki motif
+(blur, glow, neon, bokeh) is no reason: faked in CSS it reads as generated.
 
 - cream background, high-contrast serif and terracotta accent;
 - near-black page with one acid-green or vermilion accent;
-- identical rounded cards with the same soft shadow, gradient washes, blurred glows;
+- identical rounded cards with the same soft shadow, gradient washes, blurred glows, particle rain or stars;
+- a huge tight sans headline over a dark, glowing full-screen picture;
 - small all-caps label above every heading, pill above the headline, one italic or coloured headline word;
 - numbered sections that are no sequence, arrows on every button, everything fading in on scroll.
 
@@ -26,6 +28,7 @@ Unless the brief or the aesthetic itself calls for one, these common AI-generate
 - Never leave the look to system defaults (`Georgia`, `Times`, `Arial`): they differ per machine and date
   the result. Embed or link real webfonts whose licence allows it (e.g. OFL via Fontsource) and keep a
   fallback stack.
+- Not `Inter`, `Space Grotesk` or `Instrument Serif` by habit: name why the face fits the object.
 - Contrast the sizes: the headline at least 4x the body size on desktop. Use `clamp()` for fluid sizes.
 - Body text at least 16px, lines of 45-75 characters. Letter-spacing only on short capitals.
 - Set numbers, prices and times with `font-variant-numeric: tabular-nums` where they line up.
@@ -42,6 +45,13 @@ Unless the brief or the aesthetic itself calls for one, these common AI-generate
   A crude icon of an engine or an insect looks worse than none.
 - For figurative imagery, use a `redistributable: true` image or the user's own, with credit; otherwise
   leave a clearly labelled placeholder.
+- No photo, no imitation of one (scenery from gradients and dots). Design a typographic print object instead
+  and tell the user which photo would help.
+
+## Copy
+
+- State facts in full sentences: what, when, where, how much. No mood lines, metaphors or headings that
+  play on the theme. Mark invented details as placeholders.
 
 ## 5. Legibility and mobile
 
@@ -69,5 +79,8 @@ Then look at the two screenshots it wrote (without the checker, render at deskto
 2. Did the webfonts load, or is this a fallback?
 3. Squint test: is the signature element the first thing seen?
 4. Would this page still fit if the aesthetic's name were swapped for another? Then it is too generic.
+
+5. Would a stranger call it AI-made? Name the three weakest spots in the screenshot and copy, and fix them.
+   If the look still rests on effects, change the concept instead of polishing it.
 
 Fix and render again. If nothing can render the page, say that it was not visually checked.
