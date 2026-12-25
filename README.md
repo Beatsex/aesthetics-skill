@@ -67,6 +67,15 @@ Claude Desktop (`claude_desktop_config.json`, then fully restart):
 
 `AESTHETICS_DB` overrides the database path.
 
+## Other apps: OpenCode, Codex, ChatGPT desktop, Antigravity, Grok Build
+
+```bash
+git clone https://github.com/Beatsex/aesthetics-skill && cd aesthetics-skill
+uv run src/install_apps.py
+```
+
+This sets up server and skill for every supported app it finds. Details and limits: [docs/APPS.md](docs/APPS.md).
+
 ## Tools
 
 | Tool | What it does |
