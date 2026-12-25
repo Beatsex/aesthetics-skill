@@ -28,3 +28,30 @@ def test_skill_only_references_real_tools_and_sections():
     for rel in re.findall(r'"(parent_genre|subgenre|preceded_by|succeeded_by|related|overlaps)"', body):
         assert rel in server.RELATIONS
     assert "CC BY-SA 3.0" in body
+
+
+def test_linked_references_exist():
+    for page in [SKILL, *SKILL.parent.glob("references/**/*.md")]:
+        for link in re.findall(r"\]\(([^)#:]+)\)", page.read_text()):
+            assert (page.parent / link).exists(), f"{page.name} -> {link}"
+
+
+def test_look_tables_are_complete_and_unique():
+    total = 0
+    for page in SKILL.parent.glob("references/looks/*.md"):
+        width, names = 0, []
+        for line in page.read_text().splitlines():
+            if not line.startswith("| "):
+                width = 0
+                continue
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if not width:
+                width, header = len(cells), True
+            elif set(cells[0]) == {"-"}:
+                header = False
+            else:
+                assert len(cells) == width and all(cells) and not header, f"{page.name}: {line}"
+                names.append(cells[0].lower())
+        assert len(names) == len(set(names)), page.name
+        total += len(names)
+    assert total > 200

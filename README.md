@@ -80,7 +80,7 @@ This sets up server and skill for every supported app it finds. Details and limi
 
 | Tool | What it does |
 | --- | --- |
-| `search_aesthetics(query, decade?, color?, category?, limit=5)` | FTS5 (porter) + optional sqlite-vec semantic search, fused with RRF (k = 60). Queries are sanitised, so `-`, quotes etc. never break `MATCH`. Filler words are ignored. Write queries in English unless the semantic index is built. |
+| `search_aesthetics(query?, decade?, color?, category?, limit=5)` | FTS5 (porter) + optional sqlite-vec semantic search, fused with RRF (k = 60). Queries are sanitised, so `-`, quotes etc. never break `MATCH`. Filler words are ignored. Filters also work without a query. Write queries in English unless the semantic index is built. |
 | `get_aesthetic_profile(slug, sections=["profile","visuals"])` | Infobox facts, relations, and only the sections you ask for (`["all"]` for everything). Accepts slug, title or alias/redirect. |
 | `traverse_aesthetic_graph(slug, relations?, max_depth=2)` | Recursive CTE over `aesthetic_edges`, depth ≤ 3. Relations: `related`, `subgenre`, `parent_genre`, `preceded_by`, `succeeded_by`, `overlaps`. |
 | `compare_aesthetics(slug_a, slug_b)` | Shared/unique colours, motifs, values; direct relations; shared neighbours. |
@@ -114,6 +114,9 @@ The code is MIT (see `LICENSE`). Wiki content stays CC BY-SA 3.0.
 
 `skills/aesthetics-director/SKILL.md` teaches Claude the workflow (search → graph check → limited profile sections →
 palette from the tool, never from memory → attribution + image-licence rules).
+
+It also ships reference lists that need no server: style families, light (with key light), angles, composition, type,
+colour, materials, visual styles, iconic styles, directors and edit effects, in `skills/aesthetics-director/references/`.
 
 * Claude Code: `cp -r skills/aesthetics-director ~/.claude/skills/`
 * Claude Desktop / Web: zip the `aesthetics-director` folder and upload it under **Customize → Skills**.
