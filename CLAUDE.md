@@ -1,8 +1,8 @@
 # aesthetics-skill
 
 Local, offline index of the Aesthetics Wiki, a read-only MCP server (stdio) and the `aesthetics-director` skill.
-Read `docs/PRODUCT.md` before adding features, `docs/DESIGN.md` before changing tool output, the skill or a demo
-page, and `docs/SECURITY.md` before touching downloads, file access or the database.
+Read `docs/PRODUCT.md` before adding features, `docs/DESIGN.md` before changing tool output or the skill,
+and `docs/SECURITY.md` before touching downloads, file access or the database.
 
 ## Commands
 
@@ -22,7 +22,6 @@ Getting the dump and registering the server: see `README.md`.
 - `tests/` – pytest, with a tiny wiki fixture in `conftest.py`
 - `skills/aesthetics-director/` – the skill that ships to users
 - `.claude/skills/verify/` – how to prove a change works
-- `examples/` – demo pages with screenshots
 - `docs/` – product, design and security
 
 ## Conventions
