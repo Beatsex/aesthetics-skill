@@ -119,3 +119,31 @@ def test_moodboard_pictures_make_up_for_deleted_files(conn, monkeypatch):
     assert len(pictures) == 1
     assert [i["included"] for i in meta["images"]] == [False, True]
     assert meta["images"][0]["thumb_url"] == dead
+
+
+def test_search_by_filter_alone(conn):
+    hits = server.search(conn, "", decade="2020s", semantic=False)
+    assert {h["slug"] for h in hits} == {"gamma-pop", "delta-loop"}
+    assert hits[0]["matched_by"] == ["filter"]
+    assert server.search(conn, "", semantic=False) == []
+
+
+def test_filter_reaches_matches_far_down_the_ranking(tmp_path):
+    import ingest
+    from conftest import NS, _page
+
+    box = "{{Aesthetic\n|decade_of_origin=%s\n|key_colours=Red}}\n%s"
+    pages = [_page(f"Neon {i}", box % ("2010s", "neon neon neon")) for i in range(250)]
+    pages.append(_page("Old Sign", box % ("1950s", "A long text about diners and roads, once with neon. " + "word " * 100)))
+    xml = tmp_path / "d.xml"
+    xml.write_text(f'<mediawiki xmlns="{NS}">' + "".join(pages) + "</mediawiki>", encoding="utf-8")
+    ingest.build(xml, tmp_path / "d.db", verbose=False)
+    c = server.connect(tmp_path / "d.db")
+    assert [h["slug"] for h in server.search(c, "neon", decade="1950s", semantic=False)] == ["old-sign"]
+    c.close()
+
+
+@pytest.mark.parametrize("typo, slug", [("Gama Popp", "gamma-pop"), ("alphacoer", "alpha-core")])
+def test_misspelt_name_gets_a_suggestion(conn, typo, slug):
+    with pytest.raises(ValueError, match=f"Did you mean: {slug}"):
+        server.resolve(conn, typo)

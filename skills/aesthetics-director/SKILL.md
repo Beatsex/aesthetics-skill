@@ -1,6 +1,6 @@
 ---
 name: aesthetics-director
-description: Art-direction workflow built on the local Aesthetics Wiki MCP tools. Use when the user wants to find, compare, or apply a visual aesthetic or "vibe" (cottagecore, vaporwave, dark academia, y2k ...) to a moodboard, website or UI theme, brand, game world, outfit, or interior; asks which aesthetic fits a description (English or German); wants an exact colour palette or hex codes; or asks how aesthetics relate (subgenres, lineage, neighbours).
+description: Art-direction workflow built on the local Aesthetics Wiki MCP tools. Use when the user wants to find, compare, or apply a visual aesthetic or "vibe" (cottagecore, vaporwave, dark academia, y2k ...) to a moodboard, website or UI theme, brand, game world, outfit, or interior; asks which aesthetic fits a description (English or German); wants an exact colour palette or hex codes; asks for lighting (key light), camera angles, composition, visual or iconic styles, the look of a film director or video edit effects; or asks how aesthetics relate (subgenres, lineage, neighbours).
 ---
 
 # Aesthetics Director
@@ -22,7 +22,8 @@ only fills what it leaves open.
 
 1. **Search first.** Call `search_aesthetics` with the user's brief. Write the query in English (the wiki is
    English): translate a German or other brief into concrete keywords first and answer the user in their
-   language. Other languages only match when the optional semantic index was built. Use `decade`, `color`, `category` filters when the user names them.
+   language. Other languages only match when the optional semantic index was built. Use `decade`, `color`, `category` filters when the user names them;
+   with nothing but a decade, colour or category to go on, leave `query` empty.
    Search ranks by matching words, so a fitting aesthetic may only come fourth or
    only for other words: run a second search worded differently (places, objects, mood; add `decade` when the
    brief names a time), read all hits, and pick up to 3 candidates by their motifs, not by their rank.
@@ -49,6 +50,9 @@ only fills what it leaves open.
    afterwards if the conversation will continue for long.
 7. **Building something?** When the deliverable is a page, UI or other coded visual, read
    [references/web-design.md](references/web-design.md) first and follow it, including the page check.
+   Then take a format, type and texture from the matching family in [references/families.md](references/families.md).
+   For light (key light), angles, composition, type, colour, materials, visual or iconic styles, directors and edit effects, in any deliverable and for image prompts,
+   use [references/looks/README.md](references/looks/README.md) and open only the list you need.
 8. **Deliver a direction, not a dump.** Use the structure below.
 
 ## Output structure
@@ -59,7 +63,7 @@ only fills what it leaves open.
   failed: chosen from the declared colours and marked as such).
 - **Motifs & materials**: 5-8 concrete items from the profile (not generic adjectives).
 - **Application**: 3-6 specific decisions for the user's medium (type style, layout density, imagery, texture,
-  copy tone, soundtrack...). Mark what is wiki-derived and what is your own design judgement.
+  copy tone, soundtrack...), among them one light and one composition for anything visual. Mark what is wiki-derived and what is your own design judgement.
 - **Sources**: wiki links (below).
 
 ## Rules
