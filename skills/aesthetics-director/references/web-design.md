@@ -27,6 +27,14 @@ in a photo the references show that way; faked with CSS shapes they read as gene
 - small all-caps label above every heading, pill above the headline, one italic or coloured headline word;
 - numbered sections that are no sequence, arrows on every button, everything fading in on scroll.
 
+## Draft first, then finish
+
+A build takes minutes, so let the user see it early. As soon as the plan stands, write the page with its real
+structure, copy, fonts and colours; a missing photo is a plain labelled box of the final size. Render one
+screenshot, send it as a draft with one line on what comes next, and carry on without waiting for an answer.
+Then add photos and run the checks below. The draft lowers no bar for the final page. Skip this where you can
+only answer once, at the end.
+
 ## 2. Type
 
 - Never leave the look to system defaults (`Georgia`, `Times`, `Arial`): they differ per machine and date
@@ -51,8 +59,10 @@ in a photo the references show that way; faked with CSS shapes they read as gene
   leave a clearly labelled placeholder.
 - If the style is carried by photography and the user gave no photos, find them yourself when you can search
   and download: a free-licence source (e.g. Unsplash), never the wiki gallery. Prefer one shoot or one light so
-  the pictures belong together, use them as that world did (full bleed, crop, type behind a cut-out head), and
-  list each source in the credits file. If you cannot get photos, ask for them and say what they should show.
+  the pictures belong together. Do not wait out a rate limit (HTTP 429) or retry: switch source at once
+  (Wikimedia Commons throttles hard, so do not start there). Fetch small previews of the candidates together and
+  look at them in one go; after two rounds of searching take the best. Use the pictures as that world did
+  (full bleed, crop, type behind a cut-out head), and list each source in the credits file. If you cannot get photos, ask for them and say what they should show.
   Do not imitate one (scenery from gradients and dots); without photos, say that the result will be far from
   the style.
 
@@ -92,4 +102,5 @@ Then look at the two screenshots it wrote (without the checker, render at deskto
 5. Would a stranger call it AI-made? Name the three weakest spots in the screenshot and copy, and fix them.
    If the look still rests on effects, change the concept instead of polishing it.
 
-Fix and render again. If nothing can render the page, say that it was not visually checked.
+Collect what the checker and both screenshots show, fix it all in one pass, then render again. If a third
+round would only polish, deliver and name the open point. If nothing can render the page, say that it was not visually checked.

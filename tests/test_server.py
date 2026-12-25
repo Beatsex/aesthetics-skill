@@ -96,3 +96,26 @@ def test_moodboard_exposes_scaled_thumbnail_url(conn):
 def test_fts_query_drops_filler_words_but_never_everything():
     assert server.fts_query("Feen und Pilze with the moss") == '"Feen" OR "Pilze" OR "moss"'
     assert server.fts_query("the of") == '"the" OR "of"'
+
+
+def test_moodboard_pictures_make_up_for_deleted_files(conn, monkeypatch):
+    import io
+
+    from PIL import Image
+
+    everything = server.moodboard(conn, "alpha-core", limit=8)["images"]
+    assert len(everything) >= 2
+    dead = everything[0]["thumb_url"]
+
+    def fake_load(url=None, local_path=None):
+        if url == server.scaled(everything[0]["url"], 448):
+            raise ValueError("404")
+        buf = io.BytesIO()
+        Image.new("RGB", (10, 10), "red").save(buf, "PNG")
+        return Image.open(buf)
+
+    monkeypatch.setattr(server, "load_image", fake_load)
+    meta, pictures = server.moodboard_pictures(conn, "alpha-core", limit=1)
+    assert len(pictures) == 1
+    assert [i["included"] for i in meta["images"]] == [False, True]
+    assert meta["images"][0]["thumb_url"] == dead

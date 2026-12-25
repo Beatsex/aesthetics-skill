@@ -16,6 +16,7 @@ import json
 import os
 import re
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -310,15 +311,18 @@ def _images_for(conn: sqlite3.Connection, a: sqlite3.Row, limit: int) -> list[sq
         (a["id"], limit)).fetchall()
 
 
+def _image_item(r: sqlite3.Row, width: int) -> dict:
+    return {"filename": r["filename"], "url": r["image_url"], "thumb_url": scaled(r["image_url"], width),
+            "caption": r["caption"], "license": r["license_tag"],
+            "redistributable": bool(r["redistributable"]), "is_hero": bool(r["is_hero"])}
+
+
 def moodboard(conn: sqlite3.Connection, slug: str, limit: int = 4, width: int = 448) -> dict:
     a = resolve(conn, slug)
     rows = _images_for(conn, a, max(1, min(int(limit), 8)))
     return {
         "slug": a["slug"], "title": a["title"], "page": a["wiki_url"],
-        "images": [{"filename": r["filename"], "url": r["image_url"], "thumb_url": scaled(r["image_url"], width),
-                    "caption": r["caption"],
-                    "license": r["license_tag"], "redistributable": bool(r["redistributable"]),
-                    "is_hero": bool(r["is_hero"])} for r in rows],
+        "images": [_image_item(r, width) for r in rows],
         "note": "Images are shown for reference/critique only. Only redistributable=true images (PD, CC-BY-SA, "
                 "self, Wikimedia, other-free) may be reused; Fairuse/Permission/unknown must not be redistributed.",
         "attribution": ATTRIBUTION,
@@ -354,6 +358,36 @@ def resized_jpeg(img: PILImage.Image, width: int) -> bytes:
     buf = io.BytesIO()
     img.save(buf, "JPEG", quality=80)
     return buf.getvalue()
+
+
+def _jpeg_or_error(item: dict, width: int) -> bytes | Exception:
+    try:
+        return resized_jpeg(load_image(url=item["thumb_url"]), width)
+    except Exception as exc:   # one bad image must not sink the board
+        return exc
+
+
+def moodboard_pictures(conn: sqlite3.Connection, slug: str, limit: int = 4, width: int = 448) -> tuple[dict, list[bytes]]:
+    """The moodboard plus its pictures, downloaded at the same time. Files the wiki has deleted are
+    made up for with later images, so one call gives as many pictures as asked for."""
+    meta = moodboard(conn, slug, limit, width)
+    items = meta["images"]
+    wanted = len(items)
+    spares = [_image_item(r, width) for r in _images_for(conn, resolve(conn, slug), wanted + 4)[wanted:]]
+    pictures: list[bytes] = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        batch = items[:]
+        while batch:
+            for item, got in zip(batch, pool.map(lambda i: _jpeg_or_error(i, width), batch)):
+                item["included"] = isinstance(got, bytes)
+                if item["included"]:
+                    pictures.append(got)
+                else:
+                    item["error"] = str(got)[:160]
+            batch = spares[:wanted - len(pictures)]
+            spares = spares[len(batch):]
+            items.extend(batch)
+    return meta, pictures
 
 
 def _near_white_share(img: PILImage.Image) -> float:
@@ -454,19 +488,10 @@ def compare_aesthetics(slug_a: str, slug_b: str) -> str:
 def get_moodboard_images(slug: str, limit: int = 4, width: int = 448, include_image_blocks: bool = False):
     """Image list (URL, caption, licence) for an aesthetic. With include_image_blocks=true the images are
     downloaded, shrunk locally to `width` px and returned as image blocks (costs context - use sparingly)."""
-    conn = db()
-    meta = moodboard(conn, slug, limit, width)
     if not include_image_blocks:
-        return compact(meta)
-    blocks = []
-    for item in meta["images"]:
-        try:
-            blocks.append(McpImage(data=resized_jpeg(load_image(url=item["thumb_url"]), width), format="jpeg"))
-            item["included"] = True
-        except Exception as exc:   # one bad image must not sink the board
-            item["included"] = False
-            item["error"] = str(exc)[:160]
-    return [compact(meta), *blocks]
+        return compact(moodboard(db(), slug, limit, width))
+    meta, pictures = moodboard_pictures(db(), slug, limit, width)
+    return [compact(meta), *(McpImage(data=p, format="jpeg") for p in pictures)]
 
 
 @mcp.tool(structured_output=False)

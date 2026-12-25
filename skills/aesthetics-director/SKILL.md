@@ -13,6 +13,9 @@ user and try again in a minute.
 
 ## Workflow
 
+The user is waiting: send calls that do not depend on each other together in one turn (both searches; then
+graph, profile, palette and pictures of the pick), not one by one.
+
 **Before searching.** If the brief is too vague to search (no mood, subject or medium to go on), ask at most two
 questions; otherwise just start. An existing brand or design (logo, colours, type, codebase) wins: the aesthetic
 only fills what it leaves open.
@@ -41,8 +44,8 @@ only fills what it leaves open.
    If the tool fails (image host unreachable, no usable images), do not stop and do not retry: say so, take the
    declared `key_colours`, choose hexes for them yourself and label every one as your own design judgement.
 6. **Images: metadata by default.** `get_moodboard_images` returns URLs and licences without loading pixels.
-   Only set `include_image_blocks: true` when the user wants a visual critique or moodboard review, with a small
-   `limit` (2-4) and `width` 448. Images stay in context and are re-billed every turn, so suggest a fresh chat
+   Only set `include_image_blocks: true` to look at the style before building, or when the user wants a visual
+   critique or moodboard review, with a small `limit` (2-4) and `width` 448. Images stay in context and are re-billed every turn, so suggest a fresh chat
    afterwards if the conversation will continue for long.
 7. **Building something?** When the deliverable is a page, UI or other coded visual, read
    [references/web-design.md](references/web-design.md) first and follow it, including the page check.
