@@ -47,3 +47,14 @@ def test_warns_when_blocks_touch_but_not_for_full_width_bands(tmp_path):
     assert "blocks touch" in result.stdout, result.stdout
     for name in ("spaced.html", "bands.html"):
         assert "blocks touch" not in check(tmp_path, name).stdout
+
+
+def test_warns_when_a_headline_is_clipped_by_its_box(tmp_path):
+    box = "<div style='width:200px;overflow:hidden;font-family:serif'><h1 style='font-size:60px;white-space:nowrap'>"
+    (tmp_path / "cut.html").write_text(box + "CONCETTA</h1></div>")
+    (tmp_path / "fits.html").write_text(box + "Bar</h1></div>")
+    result = check(tmp_path, "cut.html")
+    if result.returncode == 3:
+        pytest.skip("Playwright is not installed")
+    assert "text cut off" in result.stdout, result.stdout
+    assert "text cut off" not in check(tmp_path, "fits.html").stdout

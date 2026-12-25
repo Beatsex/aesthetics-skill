@@ -49,9 +49,12 @@ in a photo the references show that way; faked with CSS shapes they read as gene
   A crude icon of an engine or an insect looks worse than none.
 - For figurative imagery, use a `redistributable: true` image or the user's own; otherwise
   leave a clearly labelled placeholder.
-- If the references are carried by photography, ask for photos before building and say what they should show.
-  Do not imitate one (scenery from gradients and dots). Without photos, say plainly that the result will be
-  far from the style.
+- If the style is carried by photography and the user gave no photos, find them yourself when you can search
+  and download: a free-licence source (e.g. Unsplash), never the wiki gallery. Prefer one shoot or one light so
+  the pictures belong together, use them as that world did (full bleed, crop, type behind a cut-out head), and
+  list each source in the credits file. If you cannot get photos, ask for them and say what they should show.
+  Do not imitate one (scenery from gradients and dots); without photos, say that the result will be far from
+  the style.
 
 ## Copy
 

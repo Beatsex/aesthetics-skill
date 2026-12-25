@@ -9,7 +9,7 @@
 // Writes a full-page screenshot next to each page: <name>.1280.png and <name>.390.png.
 // ERRORS (must fix): horizontal overflow, background not covering the page, failed/broken requests,
 //                    fonts falling back to system fonts, console errors.
-// WARNINGS (look at them): low contrast, graphics over text, small graphics cut off, tiny text,
+// WARNINGS (look at them): low contrast, text cut off at the side, graphics over text, small graphics cut off, tiny text,
 //                          neighbouring blocks touching without space.
 const fs = require('fs');
 const path = require('path');
@@ -106,6 +106,22 @@ function inPage() {
     if (parseFloat(getComputedStyle(el).fontSize) < 11) out.warnings.push(`tiny text (<11px): ${label(el)}`);
   }
   for (const [fam, n] of fallback) out.errors.push(`font "${fam}" not loaded (${n} elements fall back to a system font) - self-host it or load it`);
+
+  // text clipped at the side by an overflow:hidden box (a too wide headline disappears without any page overflow)
+  for (const el of texts) {
+    let c = el;
+    while (c && c !== de && !['hidden', 'clip'].includes(getComputedStyle(c).overflowX)) c = c.parentElement;
+    if (!c || c === de || getComputedStyle(c).textOverflow === 'ellipsis') continue;
+    const cr = c.getBoundingClientRect();
+    if (cr.width < 8) continue;                       // screen-reader-only text
+    const cut = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).some((n) => {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      return [...range.getClientRects()].some((r) => r.left < cr.right && r.right > cr.left
+        && (r.right > cr.right + 3 || r.left < cr.left - 3));
+    });
+    if (cut) out.warnings.push(`text cut off at the side: ${label(el)}`);
+  }
 
   // graphics: svg shapes and images
   const graphics = [...document.querySelectorAll('svg path, svg ellipse, svg circle, svg rect, svg polygon, svg use, img')]
