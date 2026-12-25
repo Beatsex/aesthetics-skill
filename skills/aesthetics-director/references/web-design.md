@@ -47,7 +47,7 @@ in a photo the references show that way; faked with CSS shapes they read as gene
 
 - Draw only what can be drawn well: geometry, patterns, borders, lettering, repeated ornaments.
   A crude icon of an engine or an insect looks worse than none.
-- For figurative imagery, use a `redistributable: true` image or the user's own, with credit; otherwise
+- For figurative imagery, use a `redistributable: true` image or the user's own; otherwise
   leave a clearly labelled placeholder.
 - If the references are carried by photography, ask for photos before building and say what they should show.
   Do not imitate one (scenery from gradients and dots). Without photos, say plainly that the result will be
@@ -63,7 +63,8 @@ in a photo the references show that way; faked with CSS shapes they read as gene
 - Text contrast at least 4.5:1 (3:1 from 24px). Check small print and text on gradients.
 - Decoration never crosses text. No horizontal scrolling at 390px width.
 - Visible `:focus-visible` style; honour `prefers-reduced-motion`.
-- Keep attribution readable.
+- Credits (author, licence, source, the wiki line) go in a file next to the design, not into it. Show a credit on
+  the design only when a licence requires it for what the design shows (e.g. CC BY, CC BY-SA), and keep it readable.
 
 ## 6. Check it before delivering
 
