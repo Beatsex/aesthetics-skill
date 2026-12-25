@@ -1,11 +1,11 @@
 # aesthetics-skill
 
-A **local, offline** index of the [Aesthetics Wiki](https://aesthetics.fandom.com) plus a **read-only MCP server (stdio)**
+A local, offline index of the [Aesthetics Wiki](https://aesthetics.fandom.com) plus a read-only MCP server (stdio)
 for Claude Desktop / Claude Code. No API key, no hosting: everything runs on your machine, so it costs nothing beyond your
 Claude plan.
 
-Content is © Aesthetics Wiki contributors, licensed **CC BY-SA 3.0** – always attribute (every tool result carries the
-wiki URL and an `attribution` field).
+Content is © Aesthetics Wiki contributors, licensed **CC BY-SA 3.0**. Always attribute it; every tool result carries the
+wiki URL and an `attribution` field.
 
 ## Install as a Claude Code plugin
 
@@ -112,8 +112,8 @@ The code is MIT (see `LICENSE`). Wiki content stays CC BY-SA 3.0.
 
 ## Agent skill
 
-`skills/aesthetics-director/SKILL.md` teaches Claude the workflow (search → graph check → limited profile sections →
-palette from the tool, never from memory → attribution + image-licence rules).
+`skills/aesthetics-director/SKILL.md` teaches Claude the workflow: search, check the graph, read only the profile sections
+it needs, take the palette from the tool (never from memory) and follow the attribution and image-licence rules.
 
 It also ships reference lists that need no server: style families, light (with key light), angles, composition, type,
 colour, materials, visual styles, iconic styles, directors and edit effects, in `skills/aesthetics-director/references/`.
@@ -124,9 +124,9 @@ colour, materials, visual styles, iconic styles, directors and edit effects, in 
 ## Page check
 
 `node skills/aesthetics-director/scripts/check_page.cjs page.html` renders a page at 1280 px and 390 px and prints a
-short report: errors for horizontal overflow, background not covering the page, failed requests, fonts falling back to
-system fonts and console errors, warnings for low contrast, graphics over text, cut-off graphics and blocks touching without space. It exits 1 on
-errors and writes a screenshot per width next to the page. The skill uses it on the pages it builds. It is optional and
+short report. Errors are horizontal overflow, a background not covering the page, failed requests, fonts falling back to
+system fonts and console errors. Warnings are low contrast, graphics over text, cut-off graphics and blocks touching
+without space. The script exits 1 on errors and writes a screenshot per width next to the page. The skill uses it on the pages it builds. It is optional and
 needs Node and Playwright (`npm i -D playwright && npx playwright install chromium`).
 
 ## Search check
