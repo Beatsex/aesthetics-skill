@@ -1,3 +1,4 @@
+import httpx
 import pytest
 
 import server
@@ -147,3 +148,21 @@ def test_filter_reaches_matches_far_down_the_ranking(tmp_path):
 def test_misspelt_name_gets_a_suggestion(conn, typo, slug):
     with pytest.raises(ValueError, match=f"Did you mean: {slug}"):
         server.resolve(conn, typo)
+
+
+def test_bot_check_is_reported_and_not_retried(conn, monkeypatch):
+    calls = []
+
+    def blocked(url):
+        calls.append(url)
+        req = httpx.Request("GET", url)
+        resp = httpx.Response(403, headers={"cf-mitigated": "challenge"}, request=req)
+        raise httpx.HTTPStatusError("403", request=req, response=resp)
+
+    monkeypatch.setattr(server.netsafe, "fetch_bytes", blocked)
+    slug = conn.execute("SELECT a.slug FROM aesthetics a JOIN aesthetic_images i ON i.aesthetic_id=a.id").fetchone()[0]
+    result = server.palette_result(conn, slug, None, None, 5)
+    assert result["palette"] == [] and "blocks automated" in result["error"]
+    assert "declared_key_colours" in result and len(calls) == 1
+    meta, pictures = server.moodboard_pictures(conn, slug, 1)
+    assert not pictures and "blocks automated" in meta["images"][0]["error"]
