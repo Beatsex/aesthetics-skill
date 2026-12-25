@@ -55,6 +55,7 @@ user and try again in a minute.
 - **Attribution (required).** Wiki text and facts are CC BY-SA 3.0 (Aesthetics Wiki contributors). End every
   answer that uses them with the `url` of each aesthetic used and this line:
   `Source: Aesthetics Wiki (https://aesthetics.fandom.com), CC BY-SA 3.0.` Paraphrase rather than paste long passages.
+  A built design carries this line only if it shows wiki text; otherwise it goes in the credits file next to it.
 - **Image licences.** Only images with `redistributable: true` (PD, CC-BY-SA, self, Wikimedia, other-free) may be
   recommended for reuse. `Fairuse`, `Permission` and `unknown` images are for reference/critique only: never
   suggest shipping them in the user's product; suggest commissioning, photographing, or licensing instead.

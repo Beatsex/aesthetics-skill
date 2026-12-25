@@ -32,7 +32,7 @@ They are design judgement, not wiki content.
 
 - Draw only what can be drawn well: geometry, patterns, borders, lettering, repeated ornaments.
   A crude icon of an engine or an insect looks worse than none.
-- For figurative imagery, use a `redistributable: true` image or the user's own, with credit; otherwise
+- For figurative imagery, use a `redistributable: true` image or the user's own; otherwise
   leave a clearly labelled placeholder.
 
 ## 5. Legibility and mobile
@@ -40,7 +40,8 @@ They are design judgement, not wiki content.
 - Text contrast at least 4.5:1 (3:1 from 24px). Check small print and text on gradients.
 - Decoration never crosses text. No horizontal scrolling at 390px width.
 - Visible `:focus-visible` style; honour `prefers-reduced-motion`.
-- Keep attribution readable.
+- Credits (author, licence, source, the wiki line) go in a file next to the design, not into it. Show a credit on
+  the design only when a licence requires it for what the design shows (e.g. CC BY, CC BY-SA), and keep it readable.
 
 ## 6. Look at it before delivering
 
