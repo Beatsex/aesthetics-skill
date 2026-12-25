@@ -202,6 +202,8 @@ def split_values(raw: str) -> list[str]:
     raw = re.sub(r"<br\s*/?>", ",", raw, flags=re.I)
     code = mwp.parse(raw)
     text = clean_text(code)
+    # '"Old Money," understated class': the comma before a closing quote separates the two items
+    text = re.sub(r'([,;])(["”])(?=[\s),;|]|$)', r"\2\1", text)
     # split on , ; newline bullets - but not inside parentheses: "tones (brown, moss green)"
     parts, depth, cur = [], 0, []
     for ch in text:

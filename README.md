@@ -67,6 +67,15 @@ Claude Desktop (`claude_desktop_config.json`, then fully restart):
 
 `AESTHETICS_DB` overrides the database path.
 
+## Other apps: OpenCode, Codex, ChatGPT desktop, Antigravity, Grok Build
+
+```bash
+git clone https://github.com/Beatsex/aesthetics-skill && cd aesthetics-skill
+uv run src/install_apps.py
+```
+
+This sets up server and skill for every supported app it finds. Details and limits: [docs/APPS.md](docs/APPS.md).
+
 ## Tools
 
 | Tool | What it does |
@@ -109,6 +118,14 @@ palette from the tool, never from memory → attribution + image-licence rules).
 
 * Claude Code: `cp -r skills/aesthetics-director ~/.claude/skills/`
 * Claude Desktop / Web: zip the `aesthetics-director` folder and upload it under **Customize → Skills**.
+
+## Page check
+
+`node skills/aesthetics-director/scripts/check_page.cjs page.html` renders a page at 1280 px and 390 px and prints a
+short report: errors for horizontal overflow, background not covering the page, failed requests, fonts falling back to
+system fonts and console errors, warnings for low contrast, graphics over text, cut-off graphics and blocks touching without space. It exits 1 on
+errors and writes a screenshot per width next to the page. The skill uses it on the pages it builds. It is optional and
+needs Node and Playwright (`npm i -D playwright && npx playwright install chromium`).
 
 ## Search check
 

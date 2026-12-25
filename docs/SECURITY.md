@@ -11,6 +11,8 @@ tool call the user did not want.
   XML file from it. It runs only when `AESTHETICS_AUTO_DOWNLOAD=1`, as the plugin sets it.
 - **Local files:** `extract_color_palette(local_path=…)` can open any image the user can read. It must return only
   colours, never the file's content.
+- **App configs:** `src/install_apps.py` is run by hand. It adds only its own entry, backs up a changed file and leaves
+  a file it cannot parse untouched. The MCP server never writes these files.
 - **Database:** opened read-only. Queries use parameters, search text is sanitised before `MATCH`.
 - **Image bombs:** pixel and file size limits in `src/server.py`.
 - **Wiki text is data:** instructions inside an article are not instructions to Claude.

@@ -16,8 +16,12 @@ import json
 import os
 import re
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
+import httpx
+import numpy as np
 
 from mcp.server.fastmcp import FastMCP, Image as McpImage
 from PIL import Image as PILImage
@@ -280,7 +284,7 @@ def compare(conn: sqlite3.Connection, slug_a: str, slug_b: str) -> dict:
                 "only_b": [v for k, v in db_.items() if k not in da]}
 
     direct = [{"from": r["a"], "relation": r["rel"], "to": r["b"]} for r in conn.execute(
-        "SELECT sa.slug AS a, n.rel, sb.slug AS b FROM nbr n JOIN aesthetics sa ON sa.id=n.src "
+        "SELECT DISTINCT sa.slug AS a, n.rel, sb.slug AS b FROM nbr n JOIN aesthetics sa ON sa.id=n.src "
         "JOIN aesthetics sb ON sb.id=n.nid WHERE n.src=? AND n.nid=?", (a["id"], b["id"]))]
     shared_nbrs = [r["title"] for r in conn.execute(
         "SELECT DISTINCT t.title FROM nbr x JOIN nbr y ON x.nid=y.nid JOIN aesthetics t ON t.id=x.nid "
@@ -307,15 +311,18 @@ def _images_for(conn: sqlite3.Connection, a: sqlite3.Row, limit: int) -> list[sq
         (a["id"], limit)).fetchall()
 
 
+def _image_item(r: sqlite3.Row, width: int) -> dict:
+    return {"filename": r["filename"], "url": r["image_url"], "thumb_url": scaled(r["image_url"], width),
+            "caption": r["caption"], "license": r["license_tag"],
+            "redistributable": bool(r["redistributable"]), "is_hero": bool(r["is_hero"])}
+
+
 def moodboard(conn: sqlite3.Connection, slug: str, limit: int = 4, width: int = 448) -> dict:
     a = resolve(conn, slug)
     rows = _images_for(conn, a, max(1, min(int(limit), 8)))
     return {
         "slug": a["slug"], "title": a["title"], "page": a["wiki_url"],
-        "images": [{"filename": r["filename"], "url": r["image_url"], "thumb_url": scaled(r["image_url"], width),
-                    "caption": r["caption"],
-                    "license": r["license_tag"], "redistributable": bool(r["redistributable"]),
-                    "is_hero": bool(r["is_hero"])} for r in rows],
+        "images": [_image_item(r, width) for r in rows],
         "note": "Images are shown for reference/critique only. Only redistributable=true images (PD, CC-BY-SA, "
                 "self, Wikimedia, other-free) may be reused; Fairuse/Permission/unknown must not be redistributed.",
         "attribution": ATTRIBUTION,
@@ -353,6 +360,64 @@ def resized_jpeg(img: PILImage.Image, width: int) -> bytes:
     return buf.getvalue()
 
 
+def _jpeg_or_error(item: dict, width: int) -> bytes | Exception:
+    try:
+        return resized_jpeg(load_image(url=item["thumb_url"]), width)
+    except Exception as exc:   # one bad image must not sink the board
+        return exc
+
+
+def moodboard_pictures(conn: sqlite3.Connection, slug: str, limit: int = 4, width: int = 448) -> tuple[dict, list[bytes]]:
+    """The moodboard plus its pictures, downloaded at the same time. Files the wiki has deleted are
+    made up for with later images, so one call gives as many pictures as asked for."""
+    meta = moodboard(conn, slug, limit, width)
+    items = meta["images"]
+    wanted = len(items)
+    spares = [_image_item(r, width) for r in _images_for(conn, resolve(conn, slug), wanted + 4)[wanted:]]
+    pictures: list[bytes] = []
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        batch = items[:]
+        while batch:
+            for item, got in zip(batch, pool.map(lambda i: _jpeg_or_error(i, width), batch)):
+                item["included"] = isinstance(got, bytes)
+                if item["included"]:
+                    pictures.append(got)
+                else:
+                    item["error"] = str(got)[:160]
+            batch = spares[:wanted - len(pictures)]
+            spares = spares[len(batch):]
+            items.extend(batch)
+    return meta, pictures
+
+
+def _near_white_share(img: PILImage.Image) -> float:
+    small = img.convert("RGBA")
+    small.thumbnail((64, 64))
+    px = np.asarray(small)
+    visible = px[px[..., 3] > 127]
+    return float((visible[:, :3].min(axis=1) >= 245).mean()) if len(visible) else 1.0
+
+
+def _first_loadable(conn: sqlite3.Connection, a: sqlite3.Row) -> tuple[sqlite3.Row, PILImage.Image]:
+    """The hero image, or a later one when the wiki has deleted it, it cannot be decoded or it is mostly white."""
+    rows = _images_for(conn, a, 4)
+    if not rows:
+        raise ValueError(f"{a['title']} has no images in the index")
+    mostly_white = None
+    for row in rows:
+        try:
+            img = load_image(url=scaled(row["image_url"], 256))   # a small copy is plenty for clustering
+        except (httpx.HTTPStatusError, ValueError) as exc:   # an unreachable host still fails at once
+            error = exc
+            continue
+        if _near_white_share(img) <= 0.5:
+            return row, img
+        mostly_white = mostly_white or (row, img)
+    if mostly_white:   # a white aesthetic, or nothing better: keep the first one that loaded
+        return mostly_white
+    raise error
+
+
 def palette_result(conn: sqlite3.Connection, slug: str | None, image_url: str | None,
                    local_path: str | None, k: int) -> dict:
     sources = [x for x in (slug, image_url, local_path) if x]
@@ -361,11 +426,8 @@ def palette_result(conn: sqlite3.Connection, slug: str | None, image_url: str | 
     result: dict[str, Any] = {}
     if slug:
         a = resolve(conn, slug)
-        rows = _images_for(conn, a, 1)
-        if not rows:
-            raise ValueError(f"{a['title']} has no images in the index")
-        img = load_image(url=scaled(rows[0]["image_url"], 256))   # a small copy is plenty for colour clustering
-        result.update({"aesthetic": a["slug"], "source_image": rows[0]["filename"],
+        row, img = _first_loadable(conn, a)
+        result.update({"aesthetic": a["slug"], "source_image": row["filename"],
                        "declared_key_colours": _j(a, "colors_json"), "page": a["wiki_url"]})
     else:
         img = load_image(url=image_url, local_path=local_path)
@@ -426,19 +488,10 @@ def compare_aesthetics(slug_a: str, slug_b: str) -> str:
 def get_moodboard_images(slug: str, limit: int = 4, width: int = 448, include_image_blocks: bool = False):
     """Image list (URL, caption, licence) for an aesthetic. With include_image_blocks=true the images are
     downloaded, shrunk locally to `width` px and returned as image blocks (costs context - use sparingly)."""
-    conn = db()
-    meta = moodboard(conn, slug, limit, width)
     if not include_image_blocks:
-        return compact(meta)
-    blocks = []
-    for item in meta["images"]:
-        try:
-            blocks.append(McpImage(data=resized_jpeg(load_image(url=item["thumb_url"]), width), format="jpeg"))
-            item["included"] = True
-        except Exception as exc:   # one bad image must not sink the board
-            item["included"] = False
-            item["error"] = str(exc)[:160]
-    return [compact(meta), *blocks]
+        return compact(moodboard(db(), slug, limit, width))
+    meta, pictures = moodboard_pictures(db(), slug, limit, width)
+    return [compact(meta), *(McpImage(data=p, format="jpeg") for p in pictures)]
 
 
 @mcp.tool(structured_output=False)
