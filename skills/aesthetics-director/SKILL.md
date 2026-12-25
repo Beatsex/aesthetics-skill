@@ -35,7 +35,9 @@ invent wiki facts or hex codes from memory.
    Only set `include_image_blocks: true` when the user wants a visual critique or moodboard review, with a small
    `limit` (2-4) and `width` 448. Images stay in context and are re-billed every turn, so suggest a fresh chat
    afterwards if the conversation will continue for long.
-7. **Deliver a direction, not a dump.** Use the structure below.
+7. **Building something?** When the deliverable is a page, UI or other coded visual, read
+   [references/web-design.md](references/web-design.md) first and follow it, including the screenshot check.
+8. **Deliver a direction, not a dump.** Use the structure below.
 
 ## Output structure
 
