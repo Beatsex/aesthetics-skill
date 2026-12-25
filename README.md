@@ -58,7 +58,7 @@ Claude Desktop (`claude_desktop_config.json`, then fully restart):
 
 | Tool | What it does |
 | --- | --- |
-| `search_aesthetics(query, decade?, color?, category?, limit=8)` | FTS5 (porter) + optional sqlite-vec semantic search, fused with RRF (k = 60). Queries are sanitised, so `-`, quotes etc. never break `MATCH`. |
+| `search_aesthetics(query, decade?, color?, category?, limit=8)` | FTS5 (porter) + optional sqlite-vec semantic search, fused with RRF (k = 60). Queries are sanitised, so `-`, quotes etc. never break `MATCH`. Filler words are ignored. Write queries in English unless the semantic index is built. |
 | `get_aesthetic_profile(slug, sections=["profile","visuals"])` | Infobox facts, relations, and only the sections you ask for (`["all"]` for everything). Accepts slug, title or alias/redirect. |
 | `traverse_aesthetic_graph(slug, relations?, max_depth=2)` | Recursive CTE over `aesthetic_edges`, depth ≤ 3. Relations: `related`, `subgenre`, `parent_genre`, `preceded_by`, `succeeded_by`, `overlaps`. |
 | `compare_aesthetics(slug_a, slug_b)` | Shared/unique colours, motifs, values; direct relations; shared neighbours. |
@@ -91,3 +91,7 @@ palette from the tool, never from memory → attribution + image-licence rules).
 
 * Claude Code: `cp -r skills/aesthetics-director ~/.claude/skills/`
 * Claude Desktop / Web: zip the `aesthetics-director` folder and upload it under **Customize → Skills**.
+
+## Search check
+
+`uv run python eval/run.py` runs the English and German queries in `eval/queries.jsonl` against your `aesthetics.db`.
