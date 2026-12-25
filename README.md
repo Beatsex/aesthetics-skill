@@ -110,6 +110,14 @@ palette from the tool, never from memory → attribution + image-licence rules).
 * Claude Code: `cp -r skills/aesthetics-director ~/.claude/skills/`
 * Claude Desktop / Web: zip the `aesthetics-director` folder and upload it under **Customize → Skills**.
 
+## Page check
+
+`node skills/aesthetics-director/scripts/check_page.cjs page.html` renders a page at 1280 px and 390 px and prints a
+short report: errors for horizontal overflow, background not covering the page, failed requests, fonts falling back to
+system fonts and console errors, warnings for low contrast, graphics over text and cut-off graphics. It exits 1 on
+errors and writes a screenshot per width next to the page. The skill uses it on the pages it builds. It is optional and
+needs Node and Playwright (`npm i -D playwright && npx playwright install chromium`).
+
 ## Search check
 
 `uv run python eval/run.py` runs the English and German queries in `eval/queries.jsonl` against your `aesthetics.db`.

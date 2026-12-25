@@ -7,3 +7,6 @@ data/
 *.db
 *.db-wal
 *.db-shm
+# screenshots written by the page checker
+*.1280.png
+*.390.png

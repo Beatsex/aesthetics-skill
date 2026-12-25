@@ -37,7 +37,7 @@ user and try again in a minute.
    `limit` (2-4) and `width` 448. Images stay in context and are re-billed every turn, so suggest a fresh chat
    afterwards if the conversation will continue for long.
 7. **Building something?** When the deliverable is a page, UI or other coded visual, read
-   [references/web-design.md](references/web-design.md) first and follow it, including the screenshot check.
+   [references/web-design.md](references/web-design.md) first and follow it, including the page check.
 8. **Deliver a direction, not a dump.** Use the structure below.
 
 ## Output structure

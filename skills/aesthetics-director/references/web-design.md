@@ -42,9 +42,20 @@ They are design judgement, not wiki content.
 - Visible `:focus-visible` style; honour `prefers-reduced-motion`.
 - Keep attribution readable.
 
-## 6. Look at it before delivering
+## 6. Check it before delivering
 
-Render at desktop (about 1100px) and phone (390px) and look at both screenshots. Check:
+First run the page checker from this skill's folder, if `node` is there:
+
+```bash
+node <skill folder>/scripts/check_page.cjs page.html
+```
+
+It renders at 1280px and 390px and reports overflow, background gaps, broken requests, fonts that fell back and
+console errors, plus warnings for contrast and overlaps. Fix every ERROR and judge each warning. A system font
+chosen on purpose for the period is the one error you may keep; say so. Exit code 3 means Playwright is missing:
+do not install it unasked, check by eye instead.
+
+Then look at the two screenshots it wrote (without the checker, render at desktop and phone width yourself). Check:
 
 1. Overlaps, clipped letters, horizontal scroll, lonely wrapped words.
 2. Did the webfonts load, or is this a fallback?
