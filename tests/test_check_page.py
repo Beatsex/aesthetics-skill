@@ -58,3 +58,17 @@ def test_warns_when_a_headline_is_clipped_by_its_box(tmp_path):
         pytest.skip("Playwright is not installed")
     assert "text cut off" in result.stdout, result.stdout
     assert "text cut off" not in check(tmp_path, "fits.html").stdout
+
+
+def test_system_font_is_a_warning_but_a_missing_webfont_is_an_error(tmp_path):
+    (tmp_path / "system.html").write_text("<p style='font-family:Georgia,serif'>Hello</p>")
+    (tmp_path / "missing.html").write_text("<p style='font-family:Fraunces,serif'>Hello</p>")
+    (tmp_path / "declared.html").write_text("<style>@font-face{font-family:Georgia;src:local('no-such-face')}</style>"
+                                            "<p style='font-family:Georgia,serif'>Hello</p>")
+    result = check(tmp_path, "system.html")
+    if result.returncode == 3:
+        pytest.skip("Playwright is not installed")
+    assert result.returncode == 0 and 'system font "Georgia"' in result.stdout, result.stdout
+    for name in ("missing.html", "declared.html"):
+        result = check(tmp_path, name)
+        assert result.returncode == 1 and "not loaded" in result.stdout, result.stdout

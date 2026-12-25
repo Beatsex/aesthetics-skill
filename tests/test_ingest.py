@@ -15,6 +15,12 @@ def test_split_values_respects_parentheses():
     assert ingest.split_values("Red, tones (brown, green)<br>white") == ["Red", "tones (brown, green)", "white"]
 
 
+def test_split_values_keeps_quoted_items_whole():
+    assert ingest.split_values('Tradition, "Old Money," understated class') == ["Tradition", '"Old Money"', "understated class"]
+    assert ingest.split_values('"family," "individualism"') == ['"family"', '"individualism"']
+    assert ingest.split_values('Red,"new money" attitude') == ["Red", '"new money" attitude']
+
+
 def test_counts_skip_talk_and_redirects(fixture_db):
     _, stats = fixture_db
     assert stats["articles"] == 4          # Talk page + redirect + File pages excluded

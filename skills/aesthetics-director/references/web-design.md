@@ -88,8 +88,8 @@ node <skill folder>/scripts/check_page.cjs page.html
 ```
 
 It renders at 1280px and 390px and reports overflow, background gaps, broken requests, fonts that fell back and
-console errors, plus warnings for contrast and overlaps. Fix every ERROR and judge each warning. A system font
-chosen on purpose for the period is the one error you may keep; say so. Exit code 3 means Playwright is missing:
+console errors, plus warnings for system fonts, contrast and overlaps. Fix every ERROR and judge each warning.
+Keep a system font only if you chose it on purpose for the period; say so. Exit code 3 means Playwright is missing:
 do not install it unasked, check by eye instead.
 
 Then look at the two screenshots it wrote (without the checker, render at desktop and phone width yourself). Check:

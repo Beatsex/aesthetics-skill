@@ -8,8 +8,8 @@
 // Exit codes: 0 ok, 1 errors found, 2 wrong usage or unreadable file, 3 Playwright/Chromium missing.
 // Writes a full-page screenshot next to each page: <name>.1280.png and <name>.390.png.
 // ERRORS (must fix): horizontal overflow, background not covering the page, failed/broken requests,
-//                    fonts falling back to system fonts, console errors.
-// WARNINGS (look at them): low contrast, text cut off at the side, graphics over text, small graphics cut off, tiny text,
+//                    webfonts that did not load, console errors.
+// WARNINGS (look at them): a named system font (looks different from machine to machine), low contrast, text cut off at the side, graphics over text, small graphics cut off, tiny text,
 //                          neighbouring blocks touching without space.
 const fs = require('fs');
 const path = require('path');
@@ -32,6 +32,14 @@ const WIDTHS = [1280, 390];
 
 function inPage() {
   const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui']);
+  // fonts that ship with an operating system: naming one is a choice, not a webfont that failed to load
+  const SYSTEM = new Set(['arial', 'arial black', 'arial narrow', 'helvetica', 'helvetica neue', 'verdana', 'tahoma',
+    'trebuchet ms', 'segoe ui', 'calibri', 'cambria', 'candara', 'georgia', 'times', 'times new roman', 'palatino',
+    'palatino linotype', 'book antiqua', 'garamond', 'baskerville', 'bookman old style', 'century gothic', 'futura',
+    'gill sans', 'optima', 'avenir', 'avenir next', 'didot', 'bodoni mt', 'copperplate', 'papyrus', 'rockwell',
+    'playbill', 'impact', 'comic sans ms', 'brush script mt', 'courier', 'courier new', 'consolas', 'menlo', 'monaco',
+    'lucida console', 'lucida grande', 'lucida sans unicode', '-apple-system', 'blinkmacsystemfont', 'ui-serif',
+    'ui-sans-serif', 'ui-monospace', 'ui-rounded']);
   const out = { errors: [], warnings: [] };
   const de = document.documentElement, body = document.body;
   const label = (el) => (el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '')
@@ -98,14 +106,20 @@ function inPage() {
     }
   }
 
-  const loaded = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '').toLowerCase()));
+  const family = (f) => f.family.replace(/["']/g, '').toLowerCase();
+  const declared = new Set([...document.fonts].map(family));       // @font-face rules and added FontFace objects
+  const loaded = new Set([...document.fonts].filter((f) => f.status === 'loaded').map(family));
   const fallback = new Map();
   for (const el of texts) {
     const fam = getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/["']/g, '');
     if (!GENERIC.has(fam.toLowerCase()) && !loaded.has(fam.toLowerCase())) fallback.set(fam, (fallback.get(fam) || 0) + 1);
     if (parseFloat(getComputedStyle(el).fontSize) < 11) out.warnings.push(`tiny text (<11px): ${label(el)}`);
   }
-  for (const [fam, n] of fallback) out.errors.push(`font "${fam}" not loaded (${n} elements fall back to a system font) - self-host it or load it`);
+  for (const [fam, n] of fallback) {
+    if (SYSTEM.has(fam.toLowerCase()) && !declared.has(fam.toLowerCase()))
+      out.warnings.push(`system font "${fam}" (${n} elements): differs from machine to machine - keep only on purpose`);
+    else out.errors.push(`font "${fam}" not loaded (${n} elements fall back to a system font) - self-host it or load it`);
+  }
 
   // text clipped at the side by an overflow:hidden box (a too wide headline disappears without any page overflow)
   for (const el of texts) {
