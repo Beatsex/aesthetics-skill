@@ -1,6 +1,6 @@
 {
   "name": "aesthetics-director",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Art-direction skill and local, read-only MCP server over the Aesthetics Wiki",
   "author": { "name": "Beatsex" },
   "repository": "https://github.com/Beatsex/aesthetics-skill",
