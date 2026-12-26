@@ -351,12 +351,21 @@ def moodboard(conn: sqlite3.Connection, slug: str, limit: int = 4, width: int = 
     }
 
 
+class ImageBlocked(ValueError):
+    """The image host answered with a bot check. We report it and do not work around it."""
+
+
 def load_image(url: str | None = None, local_path: str | None = None) -> PILImage.Image:
     """Open an image from an SSRF-checked URL or a local path (never base64)."""
     if bool(url) == bool(local_path):
         raise ValueError("give exactly one of image_url / local_path")
     if url:
-        data, _ = netsafe.fetch_bytes(url)
+        try:
+            data, _ = netsafe.fetch_bytes(url)
+        except httpx.HTTPStatusError as exc:
+            if exc.response.headers.get("cf-mitigated") != "challenge":
+                raise
+            raise ImageBlocked("the image server blocks automated downloads (bot check)") from exc
     else:
         p = Path(local_path).expanduser().resolve()
         if not p.is_file():
@@ -406,6 +415,8 @@ def moodboard_pictures(conn: sqlite3.Connection, slug: str, limit: int = 4, widt
                     pictures.append(got)
                 else:
                     item["error"] = str(got)[:160]
+                    if isinstance(got, ImageBlocked):
+                        spares = []   # same server: no point asking for more
             batch = spares[:wanted - len(pictures)]
             spares = spares[len(batch):]
             items.extend(batch)
@@ -429,6 +440,8 @@ def _first_loadable(conn: sqlite3.Connection, a: sqlite3.Row) -> tuple[sqlite3.R
     for row in rows:
         try:
             img = load_image(url=scaled(row["image_url"], 256))   # a small copy is plenty for clustering
+        except ImageBlocked:   # the other images live on the same server: do not keep knocking
+            raise
         except (httpx.HTTPStatusError, ValueError) as exc:   # an unreachable host still fails at once
             error = exc
             continue
@@ -448,9 +461,12 @@ def palette_result(conn: sqlite3.Connection, slug: str | None, image_url: str | 
     result: dict[str, Any] = {}
     if slug:
         a = resolve(conn, slug)
-        row, img = _first_loadable(conn, a)
-        result.update({"aesthetic": a["slug"], "source_image": row["filename"],
-                       "declared_key_colours": _j(a, "colors_json"), "page": a["wiki_url"]})
+        result.update({"aesthetic": a["slug"], "declared_key_colours": _j(a, "colors_json"), "page": a["wiki_url"]})
+        try:
+            row, img = _first_loadable(conn, a)
+        except ImageBlocked as exc:
+            return result | {"palette": [], "error": f"{exc}. No colours were extracted; use declared_key_colours."}
+        result["source_image"] = row["filename"]
     else:
         img = load_image(url=image_url, local_path=local_path)
     result["palette"] = colors.extract_palette(img, k=k)

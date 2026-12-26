@@ -42,7 +42,7 @@ only fills what it leaves open.
    and Tailwind match, and mention the wiki's declared `key_colours` alongside. If the two disagree (photos carry
    skin, sky, shadow), say so and let the declared colours steer accent choices and the extracted ones steer
    backgrounds/neutrals. Never present a made-up hex as "the" palette.
-   If the tool fails (image host unreachable, no usable images), do not stop and do not retry: say so, take the
+   If the tool fails or returns an empty palette (image host unreachable or blocking, no usable images), do not stop and do not retry: say so, take the
    declared `key_colours`, choose hexes for them yourself and label every one as your own design judgement.
 6. **Images: metadata by default.** `get_moodboard_images` returns URLs and licences without loading pixels.
    Only set `include_image_blocks: true` to look at the style before building, or when the user wants a visual
