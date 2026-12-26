@@ -21,6 +21,12 @@ def test_split_values_keeps_quoted_items_whole():
     assert ingest.split_values('Red,"new money" attitude') == ["Red", '"new money" attitude']
 
 
+def test_line_breaks_in_infobox_and_text_do_not_glue_words():
+    art = ingest.parse_article("Beta", "{{Aesthetic|key_motifs=Plants<br>Dirt, soil<br />Roots</br>Tools}}\nOne<br/>two")
+    assert ingest.split_values(art.infobox["key_motifs"]) == ["Plants", "Dirt", "soil", "Roots", "Tools"]
+    assert "Onetwo" not in str(art.sections) and "One\\ntwo" in str(art.sections)
+
+
 def test_counts_skip_talk_and_redirects(fixture_db):
     _, stats = fixture_db
     assert stats["articles"] == 4          # Talk page + redirect + File pages excluded

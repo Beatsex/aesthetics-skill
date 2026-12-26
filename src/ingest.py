@@ -80,6 +80,7 @@ LICENSE_TAGS = {
 }
 
 CHUNK_TARGET = 900   # characters; paragraphs are packed up to this size
+BR_TAG = re.compile(r"</?br\b[^>]*>", re.I)   # <br>, <br />, <br/> and the wiki's </br>
 CHUNK_MAX = 1400     # hard cap, long paragraphs are split on sentence ends
 
 SCHEMA = """
@@ -189,6 +190,8 @@ def wiki_url(title: str) -> str:
 
 
 def clean_text(code: mwp.wikicode.Wikicode) -> str:
+    # strip_code drops <br> without a trace, which glues the words on both sides together
+    code = mwp.parse(BR_TAG.sub("\n", str(code)))
     text = code.strip_code(normalize=True, collapse=True)
     text = re.sub(r"<[^>]+>", " ", text)          # stray html (<br>, <small>, ...)
     text = re.sub(r"\[\[|\]\]", "", text)
@@ -199,7 +202,7 @@ def clean_text(code: mwp.wikicode.Wikicode) -> str:
 
 def split_values(raw: str) -> list[str]:
     """Split a free-text infobox value ("Red, pink<br>white") into clean items."""
-    raw = re.sub(r"<br\s*/?>", ",", raw, flags=re.I)
+    raw = BR_TAG.sub(",", raw)
     code = mwp.parse(raw)
     text = clean_text(code)
     # '"Old Money," understated class': the comma before a closing quote separates the two items
