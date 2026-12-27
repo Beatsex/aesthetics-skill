@@ -68,9 +68,12 @@ def auto_download() -> bool:
 def db() -> sqlite3.Connection:
     global _conn
     if _conn is None:
-        if auto_download() and not DB_PATH.exists():
+        if auto_download():
             import setup_data
-            raise RuntimeError(setup_data.start(DB_PATH))
+            if not DB_PATH.exists():
+                raise RuntimeError(setup_data.start(DB_PATH))
+            if message := setup_data.update(DB_PATH):
+                raise RuntimeError(message)
         _conn = connect()
     return _conn
 
@@ -541,7 +544,10 @@ def extract_color_palette(slug: str | None = None, image_url: str | None = None,
 
 
 if __name__ == "__main__":
-    if auto_download() and not DB_PATH.exists():
+    if auto_download():
         import setup_data
-        setup_data.start(DB_PATH)
+        if DB_PATH.exists():
+            setup_data.update(DB_PATH)
+        else:
+            setup_data.start(DB_PATH)
     mcp.run(transport="stdio")

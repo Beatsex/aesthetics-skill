@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import sqlite3
 import tempfile
 import threading
 from pathlib import Path
@@ -18,6 +19,7 @@ XML_NAME = "aesthetics_pages_current.xml"
 _lock = threading.Lock()
 _thread: threading.Thread | None = None
 _error: str | None = None
+_updating = False
 
 
 def download_and_build(db_path: Path, url: str = DUMP_URL) -> None:
@@ -33,6 +35,34 @@ def download_and_build(db_path: Path, url: str = DUMP_URL) -> None:
         built = Path(tmp) / "aesthetics.db"
         ingest.build(Path(tmp) / XML_NAME, built, verbose=False)
         os.replace(built, db_path)
+
+
+def outdated(db_path: Path) -> bool:
+    """True when an older ingest.py built the index. One with embeddings is never replaced unasked."""
+    try:
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:   # closed before a rebuild: Windows cannot replace a file that is open
+            meta = dict(conn.execute("SELECT key, value FROM meta"))
+        finally:
+            conn.close()
+        return "embed_model" not in meta and int(meta.get("index_version", 1)) < ingest.INDEX_VERSION
+    except (sqlite3.Error, ValueError):
+        return False
+
+
+def update(db_path: Path) -> str | None:
+    """Rebuild an outdated index, once per process. Returns what to tell the caller while that runs,
+    and None when the existing index is the one to use: it is current, or the rebuild failed."""
+    global _updating
+    if _updating:
+        if _thread is not None and _thread.is_alive():
+            return "The wiki index is being updated. Retry in about a minute."
+        return None
+    if not outdated(db_path):
+        return None
+    _updating = True
+    start(db_path)
+    return "The wiki index is being updated. Retry in about a minute."
 
 
 class _Reader:

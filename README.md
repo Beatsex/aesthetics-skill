@@ -46,6 +46,8 @@ You need [uv](https://docs.astral.sh/uv/).
 This installs the skill and the MCP server. On its first start the server installs its Python packages, downloads the
 official wiki dump and builds the index in the plugin's data folder. Until that is done, the tools answer with "retry in
 about a minute". To get newer wiki data, delete `aesthetics.db` from that folder.
+After a plugin update that changes how the index is built, it is downloaded and built again by itself; if that fails,
+the old index stays in use.
 
 ### OpenCode, Codex, ChatGPT desktop, Antigravity, Grok Build
 

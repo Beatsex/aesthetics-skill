@@ -100,3 +100,14 @@ def test_infobox_survives_unbalanced_bold():
 def test_image_url_uses_the_stored_capital_letter():
     assert ingest.image_url("mad_scientist.jpg") == ingest.image_url("Mad scientist.jpg")
     assert "/6/68/Mad_scientist.jpg/" in ingest.image_url("mad_scientist.jpg")
+
+
+def test_one_file_in_two_spellings_is_listed_once(tmp_path):
+    xml = tmp_path / "dump.xml"
+    xml.write_text(
+        '<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.11/"><page><title>Glam</title><ns>0</ns>'
+        "<revision><text>{{Aesthetic\n|image1=Ball gown.jpg}}\n&lt;gallery&gt;\nball_gown.jpg|Again\n"
+        "&lt;/gallery&gt;</text></revision></page></mediawiki>", encoding="utf-8")
+    ingest.build(xml, tmp_path / "a.db", verbose=False)
+    c = sqlite3.connect(tmp_path / "a.db")
+    assert c.execute("SELECT filename, is_hero FROM aesthetic_images").fetchall() == [("Ball gown.jpg", 1)]
