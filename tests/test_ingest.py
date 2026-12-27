@@ -85,3 +85,18 @@ def test_fts_is_external_content_and_wal(fixture_db):
     c = sqlite3.connect(fixture_db[0])
     assert c.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
     assert c.execute("SELECT count(*) FROM chunks_fts WHERE chunks_fts MATCH 'tulle'").fetchone()[0] == 1
+
+
+def test_infobox_survives_unbalanced_bold():
+    art = ingest.parse_article("Glam", (
+        "{{Aesthetic\n|title1=Glam\n|key_colours=Pink, gold\n"
+        "|preceded_by=<big>'''[[A]]<br>'''[[B]]'''</big>}}\n"
+        "'''Glam''' is shiny.\n\n==Visuals==\nRhinestones.\n"))
+    assert art.infobox["key_colours"] == "Pink, gold"
+    assert ("preceded_by", "B") in art.relations
+    assert [name for name, _ in art.sections] == ["profile", "visuals"]
+
+
+def test_image_url_uses_the_stored_capital_letter():
+    assert ingest.image_url("mad_scientist.jpg") == ingest.image_url("Mad scientist.jpg")
+    assert "/6/68/Mad_scientist.jpg/" in ingest.image_url("mad_scientist.jpg")

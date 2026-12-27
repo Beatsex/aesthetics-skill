@@ -181,6 +181,7 @@ def image_url(filename: str) -> str:
     ``Special:FilePath`` instead is blocked (HTTP 403) for non-browser clients.
     """
     name = filename.strip().replace(" ", "_")
+    name = name[:1].upper() + name[1:]   # MediaWiki stores every file under a capital first letter
     h = hashlib.md5(name.encode("utf-8")).hexdigest()
     return f"{CDN_BASE}/{h[0]}/{h[:2]}/{quote(name, safe=CDN_SAFE)}/revision/latest"
 
@@ -320,6 +321,9 @@ def _remove(code: mwp.wikicode.Wikicode, node) -> None:
 def parse_article(title: str, text: str) -> Article:
     art = Article(title=title, slug=slugify(title))
     code = mwp.parse(text)
+    if _infobox(code) is None and re.search(r"\{\{\s*aesthetic\s*[|}]", text, re.I):
+        # Unbalanced bold quotes inside the infobox make the parser give up on the whole template.
+        code = mwp.parse(re.sub(r"'{2,}", "", text))
 
     # categories
     for link in code.filter_wikilinks():
