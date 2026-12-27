@@ -27,6 +27,8 @@ Getting the dump and registering the server: see `README.md`.
 ## Conventions
 
 - `src/` holds flat modules, not a package. They import each other by name (`import colors`).
+- A change to the rows `ingest.py` writes bumps `INDEX_VERSION` there, so installed plugins rebuild their index.
+  Users only get a change once the version in `pyproject.toml` and `plugin.json` goes up.
 - MCP tools stay read-only. Logic lives in plain functions that take `conn`, the `@mcp.tool()` wrappers stay thin,
   so tests can call the functions directly.
 - Core dependencies stay light. Anything heavy goes in an optional extra and the server works without it.

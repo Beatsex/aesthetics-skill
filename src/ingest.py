@@ -79,6 +79,7 @@ LICENSE_TAGS = {
     "permission": ("Permission", 0),
 }
 
+INDEX_VERSION = 2   # bump when a build writes different rows; installed plugins then rebuild
 CHUNK_TARGET = 900   # characters; paragraphs are packed up to this size
 BR_TAG = re.compile(r"</?br\b[^>]*>", re.I)   # <br>, <br />, <br/> and the wiki's </br>
 CHUNK_MAX = 1400     # hard cap, long paragraphs are split on sentence ends
@@ -143,7 +144,7 @@ CREATE TABLE aesthetic_images (
     license_tag TEXT NOT NULL,
     redistributable INTEGER NOT NULL DEFAULT 0,
     is_hero INTEGER NOT NULL DEFAULT 0,
-    UNIQUE (aesthetic_id, filename)
+    UNIQUE (aesthetic_id, image_url)      -- "x.jpg" and "X.jpg" are one file
 );
 CREATE INDEX idx_images_aesthetic ON aesthetic_images(aesthetic_id);
 
@@ -534,7 +535,7 @@ def build(xml_path: Path, db_path: Path, embed: bool = False, verbose: bool = Tr
     }
     conn.executemany("INSERT INTO meta VALUES (?,?)", [(k, str(v)) for k, v in stats.items()])
     conn.executemany("INSERT INTO meta VALUES (?,?)", [
-        ("source", str(xml_path.name)), ("license", "CC BY-SA 3.0 (Aesthetics Wiki contributors)"),
+        ("source", str(xml_path.name)), ("index_version", str(INDEX_VERSION)), ("license", "CC BY-SA 3.0 (Aesthetics Wiki contributors)"),
     ])
     conn.commit()
     log("  " + ", ".join(f"{k}={v}" for k, v in stats.items()))
